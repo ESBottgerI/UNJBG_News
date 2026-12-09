@@ -6,14 +6,19 @@ import {
   markSchedulerRun,
 } from "./lib/runtime-state";
 
+// @uwe UC-20 — Scheduler de polling.
 // Scheduler de adaptadores (Fase 2).
 //
 // Usa el hook `register` de Next.js (instrumentation.ts): corre una sola vez
-// cuando arranca el servidor Node. Cada minuto revisa que fuentes WEB/RSS
-// activas tienen pendiente su polling (pollIntervalMinutes) y las procesa.
+// cuando arranca el servidor Node. Las corridas quedan fijadas a las 06:00 y
+// 18:00 de America/Lima (cada 12 horas) y procesan todas las fuentes activas,
+// sin esperar a que venza pollIntervalMinutes (ese intervalo sigue rigiendo
+// las pruebas manuales desde el panel).
 //
 // Se puede desactivar con ENABLE_ADAPTER_SCHEDULER=false (util en desarrollo
 // si no se quiere que el servidor haga los polling solo).
+
+const SCHEDULER_TIMEZONE = process.env.TZ || "America/Lima";
 
 export function register() {
   // Solo el runtime Node del servidor.
@@ -36,10 +41,10 @@ export function register() {
   g.__adapterSchedulerStarted = true;
 
   cron.schedule(
-    "* * * * *",
+    "0 6,18 * * *",
     async () => {
       try {
-        const results = await runDueSources(5);
+        const results = await runDueSources(50, { forceDue: true });
 
         // Estado para /api/health, aunque no haya fuentes pendientes.
         markSchedulerRun({
@@ -48,22 +53,27 @@ export function register() {
           duplicates: results.reduce((sum, r) => sum + r.duplicates, 0),
         });
 
-        if (results.length > 0) {
-          logger.info("scheduler.poll", {
-            sources: results.length,
-            newItems: results.reduce((sum, r) => sum + r.newItems, 0),
-            duplicates: results.reduce((sum, r) => sum + r.duplicates, 0),
-            errors: results.filter((r) => r.error).length,
-          });
-        }
+        logger.info("scheduler.poll", {
+          sources: results.length,
+          newItems: results.reduce((sum, r) => sum + r.newItems, 0),
+          duplicates: results.reduce((sum, r) => sum + r.duplicates, 0),
+          errors: results.filter((r) => r.error).length,
+        });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         markSchedulerError(message);
         logger.error("scheduler.poll.failed", { error: message });
       }
     },
-    { name: "adapters-poll", noOverlap: true }
+    {
+      name: "adapters-poll",
+      noOverlap: true,
+      timezone: SCHEDULER_TIMEZONE,
+    }
   );
 
-  logger.info("scheduler.started", { interval: "1m" });
+  logger.info("scheduler.started", {
+    schedule: "0 6,18 * * *",
+    timezone: SCHEDULER_TIMEZONE,
+  });
 }

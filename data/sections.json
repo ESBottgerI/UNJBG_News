@@ -1,0 +1,573 @@
+[
+  {
+    "slug": "general",
+    "name": "General",
+    "kind": "GENERAL",
+    "sortOrder": 0,
+    "active": true,
+    "aliases": [
+      "unjbg",
+      "universidad",
+      "universidad nacional jorge basadre grohmann"
+    ]
+  },
+  {
+    "slug": "facultad-de-ingenieria",
+    "name": "Facultad de Ingenieria",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 10,
+    "active": true,
+    "aliases": [
+      "fain",
+      "fi",
+      "ingenieria",
+      "facultad de ingenieria"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-de-minas",
+    "name": "Escuela de Ingenieria de Minas",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "esmi",
+      "minas",
+      "ingenieria de minas",
+      "escuela profesional de ingenieria de minas"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-en-informatica-y-sistemas",
+    "name": "Escuela de Ingenieria en Informatica y Sistemas",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "esis",
+      "sistemas",
+      "informatica y sistemas",
+      "ingenieria de sistemas",
+      "ingenieria en informatica y sistemas",
+      "escuela de ingenieria de sistemas"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-metalurgica",
+    "name": "Escuela de Ingenieria Metalurgica",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "esme",
+      "metalurgia",
+      "ingenieria metalurgica"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-quimica",
+    "name": "Escuela de Ingenieria Quimica",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria",
+    "sortOrder": 14,
+    "active": true,
+    "aliases": [
+      "esiq",
+      "quimica",
+      "ingenieria quimica"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-mecanica",
+    "name": "Escuela de Ingenieria Mecanica",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria",
+    "sortOrder": 15,
+    "active": true,
+    "aliases": [
+      "esmc",
+      "mecanica",
+      "ingenieria mecanica"
+    ]
+  },
+  {
+    "slug": "facultad-de-ingenieria-civil-arquitectura-y-geotecnia",
+    "name": "Facultad de Ingenieria Civil, Arquitectura y Geotecnia",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 20,
+    "active": true,
+    "aliases": [
+      "fiag",
+      "ingenieria civil arquitectura y geotecnia",
+      "civil arquitectura y geotecnia",
+      "facultad de ingenieria civil arquitectura y geotecnia"
+    ]
+  },
+  {
+    "slug": "escuela-de-arquitectura",
+    "name": "Escuela de Arquitectura",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria-civil-arquitectura-y-geotecnia",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "esaq",
+      "arquitectura"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-civil",
+    "name": "Escuela de Ingenieria Civil",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria-civil-arquitectura-y-geotecnia",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "esic",
+      "ingenieria civil"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-geologica-geotecnia",
+    "name": "Escuela de Ingenieria Geologica - Geotecnia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria-civil-arquitectura-y-geotecnia",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "esge",
+      "geologia",
+      "geotecnia",
+      "ingenieria geologica",
+      "ingenieria geologica geotecnia",
+      "ingenieria geologica - geotecnia"
+    ]
+  },
+  {
+    "slug": "escuela-de-artes",
+    "name": "Escuela de Artes",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ingenieria-civil-arquitectura-y-geotecnia",
+    "sortOrder": 14,
+    "active": true,
+    "aliases": [
+      "esar",
+      "artes"
+    ]
+  },
+  {
+    "slug": "facultad-de-ciencias-de-la-salud",
+    "name": "Facultad de Ciencias de la Salud",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 30,
+    "active": true,
+    "aliases": [
+      "facs",
+      "salud",
+      "ciencias de la salud",
+      "facultad de ciencias de la salud"
+    ]
+  },
+  {
+    "slug": "escuela-de-medicina-humana",
+    "name": "Escuela de Medicina Humana",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-de-la-salud",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "esmh",
+      "medicina",
+      "medicina humana",
+      "escuela profesional de medicina humana"
+    ]
+  },
+  {
+    "slug": "escuela-de-obstetricia",
+    "name": "Escuela de Obstetricia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-de-la-salud",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "esob",
+      "obstetricia"
+    ]
+  },
+  {
+    "slug": "escuela-de-enfermeria",
+    "name": "Escuela de Enfermeria",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-de-la-salud",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "esen",
+      "enfermeria"
+    ]
+  },
+  {
+    "slug": "escuela-de-odontologia",
+    "name": "Escuela de Odontologia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-de-la-salud",
+    "sortOrder": 14,
+    "active": true,
+    "aliases": [
+      "esod",
+      "odontologia"
+    ]
+  },
+  {
+    "slug": "escuela-de-farmacia-y-bioquimica",
+    "name": "Escuela de Farmacia y Bioquimica",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-de-la-salud",
+    "sortOrder": 15,
+    "active": true,
+    "aliases": [
+      "esfb",
+      "farmacia",
+      "bioquimica",
+      "farmacia y bioquimica"
+    ]
+  },
+  {
+    "slug": "facultad-de-ciencias-agropecuarias",
+    "name": "Facultad de Ciencias Agropecuarias",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 40,
+    "active": true,
+    "aliases": [
+      "fcag",
+      "agropecuarias",
+      "ciencias agropecuarias",
+      "facultad de ciencias agropecuarias"
+    ]
+  },
+  {
+    "slug": "escuela-de-agronomia",
+    "name": "Escuela de Agronomia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-agropecuarias",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "esag",
+      "agronomia"
+    ]
+  },
+  {
+    "slug": "escuela-de-economia-agraria",
+    "name": "Escuela de Economia Agraria",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-agropecuarias",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "esea",
+      "economia agraria"
+    ]
+  },
+  {
+    "slug": "escuela-de-medicina-veterinaria-y-zootecnia",
+    "name": "Escuela de Medicina Veterinaria y Zootecnia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-agropecuarias",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "emvz",
+      "veterinaria",
+      "zootecnia",
+      "medicina veterinaria y zootecnia"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-pesquera",
+    "name": "Escuela de Ingenieria Pesquera",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-agropecuarias",
+    "sortOrder": 14,
+    "active": true,
+    "aliases": [
+      "esip",
+      "pesqueria",
+      "ingenieria pesquera"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-en-industrias-alimentarias",
+    "name": "Escuela de Ingenieria en Industrias Alimentarias",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-agropecuarias",
+    "sortOrder": 15,
+    "active": true,
+    "aliases": [
+      "esia",
+      "industrias alimentarias",
+      "ingenieria en industrias alimentarias"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-ambiental",
+    "name": "Escuela de Ingenieria Ambiental",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-agropecuarias",
+    "sortOrder": 16,
+    "active": true,
+    "aliases": [
+      "esam",
+      "ambiental",
+      "ingenieria ambiental"
+    ]
+  },
+  {
+    "slug": "facultad-de-ciencias-juridicas-y-empresariales",
+    "name": "Facultad de Ciencias Juridicas y Empresariales",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 50,
+    "active": true,
+    "aliases": [
+      "fcje",
+      "juridicas y empresariales",
+      "ciencias juridicas y empresariales",
+      "facultad de ciencias juridicas y empresariales"
+    ]
+  },
+  {
+    "slug": "escuela-de-ciencias-contables-y-financieras",
+    "name": "Escuela de Ciencias Contables y Financieras",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-juridicas-y-empresariales",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "escf",
+      "contabilidad",
+      "finanzas",
+      "ciencias contables y financieras"
+    ]
+  },
+  {
+    "slug": "escuela-de-ciencias-administrativas",
+    "name": "Escuela de Ciencias Administrativas",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-juridicas-y-empresariales",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "esad",
+      "administracion",
+      "ciencias administrativas"
+    ]
+  },
+  {
+    "slug": "escuela-de-derecho-y-ciencias-politicas",
+    "name": "Escuela de Derecho y Ciencias Politicas",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-juridicas-y-empresariales",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "esde",
+      "derecho",
+      "ciencias politicas",
+      "derecho y ciencias politicas"
+    ]
+  },
+  {
+    "slug": "escuela-de-ingenieria-comercial",
+    "name": "Escuela de Ingenieria Comercial",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias-juridicas-y-empresariales",
+    "sortOrder": 14,
+    "active": true,
+    "aliases": [
+      "esco",
+      "comercial",
+      "ingenieria comercial"
+    ]
+  },
+  {
+    "slug": "facultad-de-ciencias",
+    "name": "Facultad de Ciencias",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 60,
+    "active": true,
+    "aliases": [
+      "faci",
+      "ciencias",
+      "facultad de ciencias"
+    ]
+  },
+  {
+    "slug": "escuela-de-biologia-microbiologia",
+    "name": "Escuela de Biologia - Microbiologia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "esbm",
+      "biologia",
+      "microbiologia",
+      "biologia y microbiologia",
+      "biologia - microbiologia"
+    ]
+  },
+  {
+    "slug": "escuela-de-fisica-aplicada",
+    "name": "Escuela de Fisica Aplicada",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "esfi",
+      "fisica",
+      "fisica aplicada"
+    ]
+  },
+  {
+    "slug": "escuela-de-matematica",
+    "name": "Escuela de Matematica",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-ciencias",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "esma",
+      "matematica",
+      "matematicas"
+    ]
+  },
+  {
+    "slug": "facultad-de-educacion-comunicacion-y-humanidades",
+    "name": "Facultad de Educacion, Comunicacion y Humanidades",
+    "kind": "FACULTAD",
+    "parent": "general",
+    "sortOrder": 70,
+    "active": true,
+    "aliases": [
+      "fech",
+      "educacion comunicacion y humanidades",
+      "educacion, comunicacion y humanidades",
+      "facultad de educacion comunicacion y humanidades"
+    ]
+  },
+  {
+    "slug": "escuela-de-ciencias-de-la-comunicacion",
+    "name": "Escuela de Ciencias de la Comunicacion",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-educacion-comunicacion-y-humanidades",
+    "sortOrder": 11,
+    "active": true,
+    "aliases": [
+      "escc",
+      "comunicacion",
+      "ciencias de la comunicacion"
+    ]
+  },
+  {
+    "slug": "escuela-de-historia",
+    "name": "Escuela de Historia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-educacion-comunicacion-y-humanidades",
+    "sortOrder": 12,
+    "active": true,
+    "aliases": [
+      "eshi",
+      "historia"
+    ]
+  },
+  {
+    "slug": "escuela-de-psicologia",
+    "name": "Escuela de Psicologia",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-educacion-comunicacion-y-humanidades",
+    "sortOrder": 13,
+    "active": true,
+    "aliases": [
+      "esps",
+      "psicologia"
+    ]
+  },
+  {
+    "slug": "escuela-de-educacion-inicial",
+    "name": "Escuela de Educacion Inicial",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-educacion-comunicacion-y-humanidades",
+    "sortOrder": 14,
+    "active": true,
+    "aliases": [
+      "inicial",
+      "educacion inicial",
+      "escuela profesional de educacion inicial"
+    ]
+  },
+  {
+    "slug": "escuela-de-educacion-primaria",
+    "name": "Escuela de Educacion Primaria",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-educacion-comunicacion-y-humanidades",
+    "sortOrder": 15,
+    "active": true,
+    "aliases": [
+      "esep",
+      "primaria",
+      "educacion primaria",
+      "escuela profesional de educacion primaria"
+    ]
+  },
+  {
+    "slug": "escuela-de-educacion",
+    "name": "Escuela de Educacion (ESED)",
+    "kind": "ESCUELA",
+    "parent": "facultad-de-educacion-comunicacion-y-humanidades",
+    "sortOrder": 16,
+    "active": true,
+    "aliases": [
+      "esed",
+      "educacion",
+      "escuela de educacion",
+      "maci",
+      "matematica computacion e informatica",
+      "matematicas computacion e informatica",
+      "leli",
+      "lengua y literatura",
+      "idex",
+      "idioma extranjero",
+      "cnea",
+      "ciencias de la naturaleza y promocion educativa ambiental",
+      "spro",
+      "ciencias sociales",
+      "ciencias sociales y promocion sociocultural",
+      "educacion ciencias sociales"
+    ]
+  },
+  {
+    "slug": "varios",
+    "name": "Varios",
+    "kind": "GENERAL",
+    "sortOrder": 999,
+    "active": true,
+    "aliases": [
+      "varios",
+      "local",
+      "regional",
+      "nacional",
+      "otros",
+      "tacna"
+    ]
+  }
+]

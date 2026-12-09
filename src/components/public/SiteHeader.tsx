@@ -1,57 +1,62 @@
 import Link from "next/link";
-import type { CategoryRef } from "@/lib/posts";
+import type { SectionNode } from "@/lib/sections/tree";
+import type { TopicRef } from "@/lib/topics/repository";
 import { formatDateShort } from "@/lib/format";
+import { Icon } from "@/components/ui/Icon";
+import { AccessibilityTools } from "@/components/public/AccessibilityTools";
+import { DesktopNav, MobileMenu } from "@/components/public/HeaderNav";
 
-function NavLink({ href, children }: { href: string; children: React.ReactNode }) {
+// Dos franjas independientes dentro de un unico contenedor sticky:
+// - cabecera editorial clara (#F3F4F6) con identidad y fecha;
+// - barra de navegacion azul institucional, con borde claro para separarla.
+// Así cada franja puede tener color y foco propios sin romper el offset de scroll.
+export function SiteHeader({
+  sections,
+  topics,
+}: {
+  sections: SectionNode[];
+  topics: TopicRef[];
+}) {
   return (
-    <Link
-      href={href}
-      className="block px-3 py-2 text-sm font-medium text-white/90 hover:bg-white/10 hover:text-white"
-    >
-      {children}
-    </Link>
-  );
-}
-
-// Cabecera minimal del sitio publico: masthead + barra de secciones + buscador.
-export function SiteHeader({ categories }: { categories: CategoryRef[] }) {
-  return (
-    <header className="border-b border-[#ccc] bg-white">
-      <div className="site-shell flex flex-wrap items-end justify-between gap-2 pt-3">
-        <div>
-          <Link href="/" className="text-3xl font-bold tracking-tight text-[#0b3d91]">
-            NCA UNJBG
+    <div className="site-top sticky top-0 z-40">
+      <header className="site-header border-b border-[var(--ui-header-line)] bg-[var(--ui-header)] text-ink">
+        <div className="site-shell flex flex-wrap items-center justify-between gap-3 py-3">
+          <Link href="/" className="group flex items-baseline gap-2">
+            <span className="text-xl font-extrabold tracking-tight text-ink sm:text-2xl">
+              NCA<span className="text-secondary">.</span>UNJBG
+            </span>
+            <span className="hidden text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft sm:inline">
+              News Center Access
+            </span>
           </Link>
-          <p className="text-xs text-[#666]">Noticias de Tacna y la region</p>
+
+          <div className="flex items-center gap-4 text-xs text-ink-soft">
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name="calendar" className="h-3.5 w-3.5 text-brand" />
+              {formatDateShort(new Date())}
+            </span>
+            <span className="hidden items-center gap-1.5 sm:inline-flex">
+              <Icon name="pin" className="h-3.5 w-3.5 text-brand" />
+              Tacna, Perú
+            </span>
+            <AccessibilityTools />
+          </div>
         </div>
-        <div className="pb-1 text-right text-xs text-[#666]">
-          {formatDateShort(new Date())}
+      </header>
+
+      <div className="site-nav border-t border-[var(--ui-navbar-line)] bg-[var(--ui-navbar)] text-[var(--ui-navbar-ink)]">
+        <div className="site-shell flex min-h-11 items-center gap-0.5">
+          <nav
+            aria-label="Navegación editorial"
+            className="hidden min-w-0 items-center gap-0.5 xl:flex"
+          >
+            <DesktopNav sections={sections} topics={topics} />
+          </nav>
+          <nav aria-label="Navegación móvil" className="ml-auto xl:hidden">
+            <MobileMenu sections={sections} topics={topics} />
+          </nav>
         </div>
       </div>
-
-      <nav className="mt-2 bg-[#0b3d91]">
-        <div className="site-shell flex flex-wrap items-center">
-          <NavLink href="/">Inicio</NavLink>
-          {categories.map((c) => (
-            <NavLink key={c.id} href={`/seccion/${c.slug}`}>
-              {c.name}
-            </NavLink>
-          ))}
-
-          <form action="/buscar" method="get" className="ml-auto py-1">
-            <label htmlFor="q" className="sr-only">
-              Buscar noticias
-            </label>
-            <input
-              id="q"
-              name="q"
-              type="search"
-              placeholder="Buscar..."
-              className="w-40 border border-[#0b3d91] bg-white px-2 py-1 text-sm text-[#111] placeholder:text-[#999] focus:outline-none"
-            />
-          </form>
-        </div>
-      </nav>
-    </header>
+    </div>
   );
 }

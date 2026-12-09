@@ -29,6 +29,37 @@ test.describe("panel de administracion", () => {
     await expect(page).toHaveURL(/\/admin\/login(\?.*)?$/);
   });
 
+  test("la navegacion del panel resalta la ruta activa en todas las pantallas", async ({
+    page,
+  }) => {
+    await login(page);
+
+    const nav = page.getByRole("navigation", { name: "Navegación del panel" });
+    await expect(
+      nav.getByRole("link", { name: "Dashboard" })
+    ).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("heading", { level: 1, name: "Dashboard" })).toBeVisible();
+
+    const screens = [
+      { href: "/admin/queue", label: "Cola de revisión", heading: "Cola de revisión" },
+      { href: "/admin/posts", label: "Noticias", heading: "Noticias" },
+      { href: "/admin/sections", label: "Secciones", heading: "Secciones" },
+      { href: "/admin/topics", label: "Temas", heading: "Temas" },
+      { href: "/admin/sources", label: "Fuentes", heading: "Fuentes" },
+    ];
+
+    for (const screen of screens) {
+      await page.goto(screen.href);
+      await expect(
+        page.getByRole("heading", { level: 1, name: screen.heading })
+      ).toBeVisible();
+      await expect(nav.getByRole("link", { name: screen.label })).toHaveAttribute(
+        "aria-current",
+        "page"
+      );
+    }
+  });
+
   test("credenciales invalidas muestran un error", async ({ page }) => {
     await page.goto("/admin/login");
     await page.getByLabel("Email").fill(ADMIN_EMAIL);

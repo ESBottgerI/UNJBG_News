@@ -31,6 +31,10 @@ export async function downloadAndProcessImage(url: string): Promise<ProcessedIma
     const width = metadata.width ?? 1200;
     const height = metadata.height ?? 800;
 
+    // Emojis y recursos decorativo tienen pocos pixeles. Evita guardarlos como
+    // fotos de la noticia (Facebook los mezcla con las imagenes reales).
+    if (width < 64 || height < 64) return null;
+
     await sharpImg
       .jpeg({ quality: 85, progressive: true })
       .resize(width > 1600 ? 1600 : width, undefined, { withoutEnlargement: true })

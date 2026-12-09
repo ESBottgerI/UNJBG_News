@@ -7,44 +7,85 @@ import {
   pollSource,
   updateSource,
 } from "@/app/actions/admin";
+import { getSectionOptions } from "@/lib/sections/repository";
+import { Icon } from "@/components/ui/Icon";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminBadge, type AdminBadgeTone } from "@/components/admin/AdminBadge";
+import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+
+function SectionSelect({
+  name,
+  options,
+  value,
+}: {
+  name: string;
+  options: Awaited<ReturnType<typeof getSectionOptions>>;
+  value?: string | null;
+}) {
+  return (
+    <select
+      name={name}
+      defaultValue={value ?? ""}
+      className="control px-3 py-2 text-sm"
+    >
+      <option value="">Sin seccion por defecto</option>
+      {options.map((option) => (
+        <option key={option.id} value={option.id}>
+          {option.label} ({option.kind})
+        </option>
+      ))}
+    </select>
+  );
+}
 
 const SOURCE_TYPES: SourceType[] = ["WEB", "FACEBOOK", "WHATSAPP", "RSS"];
+
+const STATUS_TONES: Record<string, AdminBadgeTone> = {
+  ACTIVE: "green",
+  PAUSED: "amber",
+  DISABLED: "neutral",
+};
 
 export default async function AdminSourcesPage() {
   await requireAdmin();
 
-  const sources = await prisma.source.findMany({
-    orderBy: { name: "asc" },
-    include: { _count: { select: { rawItems: true, posts: true } } },
-  });
+  const [sources, sectionOptions] = await Promise.all([
+    prisma.source.findMany({
+      orderBy: { name: "asc" },
+      include: { _count: { select: { rawItems: true, posts: true } } },
+    }),
+    getSectionOptions(),
+  ]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-bold text-zinc-900">Fuentes</h1>
-        <p className="text-sm text-zinc-500">
-          Registry de fuentes del compilador (tipos y flags).
-        </p>
-      </header>
+    <div data-page="sources" className="flex flex-col gap-6">
+      <AdminPageHeader
+        kicker="Ingesta"
+        title="Fuentes"
+        description="Registro de fuentes del compilador (tipos y flags)."
+        action={{ href: "/admin/queue", label: "Ver cola" }}
+      />
 
-      <section className="rounded-xl border border-zinc-200 bg-white p-4">
-        <h2 className="mb-3 font-semibold text-zinc-900">Nueva fuente</h2>
-        <form action={createSource} className="flex flex-wrap items-end gap-3">
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
+      <section className="surface-card p-5">
+        <div className="mb-4 flex items-center gap-2 border-b border-line pb-4">
+          <span className="grid size-8 place-items-center rounded-control bg-blue-50 text-accent">
+            <Icon name="globe" className="size-4" />
+          </span>
+          <h2 className="text-sm font-semibold text-ink">Nueva fuente</h2>
+        </div>
+        <form action={createSource} className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
             Nombre
             <input
               name="name"
               required
               placeholder="DigitalTacna"
-              className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
+              className="control px-3 py-2 text-sm"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
             Tipo
-            <select
-              name="type"
-              className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
-            >
+            <select name="type" className="control px-3 py-2 text-sm">
               {SOURCE_TYPES.map((t) => (
                 <option key={t} value={t}>
                   {t}
@@ -52,102 +93,121 @@ export default async function AdminSourcesPage() {
               ))}
             </select>
           </label>
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft md:col-span-2">
             URL
             <input
               name="url"
               placeholder="https://..."
-              className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
+              className="control px-3 py-2 text-sm"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm text-zinc-700">
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
             Intervalo (min) — WEB/RSS
             <input
               name="pollIntervalMinutes"
               type="number"
-              className="w-24 rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
+              className="control w-28 px-3 py-2 text-sm"
             />
           </label>
-          <label className="flex items-center gap-2 pb-2 text-sm text-zinc-700">
-            <input name="autopublish" type="checkbox" className="size-4" />
+          <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft md:col-span-2">
+            Seccion por defecto
+            <SectionSelect name="defaultSectionId" options={sectionOptions} />
+          </label>
+          <label className="flex items-center gap-2 self-end pb-2 text-sm text-ink-soft">
+            <input name="autopublish" type="checkbox" className="size-4 accent-brand" />
             autopublish
           </label>
-          <button
-            type="submit"
-            className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
-          >
-            Crear
-          </button>
+          <div className="flex items-end">
+            <button
+              type="submit"
+              className="control-button inline-flex items-center gap-2 px-4 py-2 text-sm"
+            >
+              Crear
+            </button>
+          </div>
         </form>
       </section>
 
       {sources.length === 0 ? (
-        <p className="text-sm text-zinc-400">No hay fuentes registradas.</p>
+        <section className="surface-card">
+          <AdminEmptyState
+            title="No hay fuentes registradas"
+            message="Crea la primera con el formulario superior."
+          />
+        </section>
       ) : (
         <section className="grid gap-4 lg:grid-cols-2">
           {sources.map((source) => (
-            <div
+            <article
               key={source.id}
-              className="rounded-xl border border-zinc-200 bg-white p-4"
+              className="surface-card surface-card--hover flex flex-col p-5"
             >
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-semibold text-zinc-900">{source.name}</h2>
-                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-600">
+              <div className="mb-4 flex items-center justify-between gap-3 border-b border-line pb-4">
+                <h2 className="truncate text-sm font-semibold text-ink">
+                  {source.name}
+                </h2>
+                <AdminBadge tone={source.type === "WHATSAPP" ? "green" : "blue"}>
                   {source.type}
-                </span>
+                </AdminBadge>
               </div>
+
               <form action={updateSource} className="flex flex-col gap-3">
                 <input type="hidden" name="sourceId" value={source.id} />
 
-                <label className="flex flex-col gap-1 text-sm text-zinc-700">
-                  Nombre
-                  <input
-                    name="name"
-                    defaultValue={source.name}
-                    className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
-                  />
-                </label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
+                    Nombre
+                    <input
+                      name="name"
+                      defaultValue={source.name}
+                      className="control px-3 py-2 text-sm"
+                    />
+                  </label>
 
-                <label className="flex flex-col gap-1 text-sm text-zinc-700">
-                  URL
-                  <input
-                    name="url"
-                    defaultValue={source.url ?? ""}
-                    className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
-                  />
-                </label>
+                  <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
+                    URL
+                    <input
+                      name="url"
+                      defaultValue={source.url ?? ""}
+                      className="control px-3 py-2 text-sm"
+                    />
+                  </label>
+                </div>
 
-                <div className="flex flex-wrap items-center gap-4">
-                  <label className="flex items-center gap-2 text-sm text-zinc-700">
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+                  <label className="flex items-center gap-2 text-sm text-ink-soft">
                     <input
                       name="autopublish"
                       type="checkbox"
                       defaultChecked={source.autopublish}
-                      className="size-4"
+                      className="size-4 accent-brand"
                     />
                     autopublish
                   </label>
-                  <label className="flex items-center gap-2 text-sm text-zinc-700">
+                  <label className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
                     Estado
                     <select
                       name="status"
                       defaultValue={source.status}
-                      className="rounded border border-zinc-300 px-2 py-1 text-sm outline-none focus:border-zinc-500"
+                      className="control px-2.5 py-1.5 text-sm"
                     >
                       <option value="ACTIVE">ACTIVE</option>
                       <option value="PAUSED">PAUSED</option>
                       <option value="DISABLED">DISABLED</option>
                     </select>
+                    <AdminBadge tone={STATUS_TONES[source.status] ?? "neutral"}>
+                      {source.status}
+                    </AdminBadge>
                   </label>
                   {/* WhatsApp es push: no tiene intervalo de consulta. */}
                   {source.type !== "WHATSAPP" && (
-                    <label className="flex items-center gap-2 text-sm text-zinc-700">
+                    <label className="flex items-center gap-2 text-sm text-ink-soft">
                       Intervalo (min)
                       <input
                         name="pollIntervalMinutes"
                         type="number"
                         defaultValue={source.pollIntervalMinutes ?? ""}
-                        className="w-20 rounded border border-zinc-300 px-2 py-1 text-sm outline-none focus:border-zinc-500"
+                        className="control w-20 px-2.5 py-1.5 text-sm"
                       />
                     </label>
                   )}
@@ -155,7 +215,16 @@ export default async function AdminSourcesPage() {
 
                 {source.type === "WHATSAPP" && <WhatsAppHint source={source} />}
 
-                <label className="flex flex-col gap-1 text-sm text-zinc-700">
+                <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
+                  Seccion por defecto
+                  <SectionSelect
+                    name="defaultSectionId"
+                    options={sectionOptions}
+                    value={source.defaultSectionId}
+                  />
+                </label>
+
+                <label className="flex flex-col gap-1.5 text-xs font-medium text-ink-soft">
                   config (JSON opcional)
                   <textarea
                     name="config"
@@ -163,70 +232,73 @@ export default async function AdminSourcesPage() {
                     defaultValue={
                       source.config ? JSON.stringify(source.config, null, 2) : ""
                     }
-                    className="rounded border border-zinc-300 px-3 py-2 font-mono text-xs outline-none focus:border-zinc-500"
+                    className="control px-3 py-2 font-mono text-xs leading-relaxed"
                   />
                 </label>
 
-<div className="flex gap-3">
+                <div className="flex border-t border-line pt-3">
+                  <button
+                    type="submit"
+                    className="control-button px-4 py-2 text-sm"
+                  >
+                    Guardar
+                  </button>
+                </div>
+              </form>
+
+              <div className="mt-3 flex flex-wrap gap-2 border-t border-line pt-3">
+                <form action={deleteSource}>
+                  <input type="hidden" name="sourceId" value={source.id} />
+                  <button
+                    type="submit"
+                    className="rounded-control bg-red-600 px-3 py-1.5 text-sm font-semibold text-white transition ease-ui hover:bg-red-500"
+                  >
+                    Eliminar
+                  </button>
+                </form>
+                {/* WhatsApp lo consume el worker, no se puede "probar" desde aca. */}
+                {source.type !== "WHATSAPP" && (
+                  <form action={pollSource}>
+                    <input type="hidden" name="sourceId" value={source.id} />
                     <button
                       type="submit"
-                      className="rounded bg-zinc-800 px-3 py-1.5 text-sm text-white hover:bg-zinc-600"
+                      className="rounded-control border border-line bg-surface px-3 py-1.5 text-sm font-semibold text-ink-soft transition ease-ui hover:border-brand/30 hover:text-brand"
                     >
-                      Guardar
+                      Probar ahora
                     </button>
-                    <form action={deleteSource}>
-                      <input type="hidden" name="sourceId" value={source.id} />
-                      <button
-                        type="submit"
-                        className="rounded bg-red-600 px-3 py-1.5 text-sm text-white hover:bg-red-500"
-                      >
-                        Eliminar
-                      </button>
-                    </form>
-                    {/* WhatsApp lo consume el worker, no se puede "probar" desde aca. */}
-                    {source.type !== "WHATSAPP" && (
-                      <form action={pollSource}>
-                        <input type="hidden" name="sourceId" value={source.id} />
-                        <button
-                          type="submit"
-                          className="rounded bg-blue-700 px-3 py-1.5 text-sm text-white hover:bg-blue-600"
-                        >
-                          Probar ahora
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                </form>
-
-                <div className="mt-3 text-xs text-zinc-400">
-                  {source._count.rawItems} items crudos · {source._count.posts}{" "}
-                  noticias
-                  {source.lastRunAt && (
-                    <span className="block">
-                      Ultima corrida:{" "}
-                      {new Date(source.lastRunAt).toLocaleString("es-PE")}
-                      {source.lastDurationMs != null &&
-                        ` (${source.lastDurationMs} ms)`}
-                    </span>
-                  )}
-                  {source.lastSuccessAt && (
-                    <span className="block">
-                      Ultimo exito:{" "}
-                      {new Date(source.lastSuccessAt).toLocaleString("es-PE")}
-                    </span>
-                  )}
-                  {source.consecutiveFailures > 0 && (
-                    <span className="mt-1 block rounded bg-amber-50 px-2 py-1 text-amber-700">
-                      {source.consecutiveFailures} fallo(s) seguido(s)
-                    </span>
-                  )}
-                  {source.lastError && (
-                    <span className="mt-1 block rounded bg-red-50 px-2 py-1 text-red-700">
-                      Error: {source.lastError}
-                    </span>
-                  )}
-                </div>
+                  </form>
+                )}
               </div>
+
+              <div className="mt-3 text-xs text-label">
+                {source._count.rawItems} items crudos · {source._count.posts}{" "}
+                noticias
+                {source.lastRunAt && (
+                  <span className="block">
+                    Ultima corrida:{" "}
+                    {new Date(source.lastRunAt).toLocaleString("es-PE")}
+                    {source.lastDurationMs != null &&
+                      ` (${source.lastDurationMs} ms)`}
+                  </span>
+                )}
+                {source.lastSuccessAt && (
+                  <span className="block">
+                    Ultimo exito:{" "}
+                    {new Date(source.lastSuccessAt).toLocaleString("es-PE")}
+                  </span>
+                )}
+                {source.consecutiveFailures > 0 && (
+                  <span className="mt-1 block rounded-control bg-amber-50 px-2 py-1 text-amber-700">
+                    {source.consecutiveFailures} fallo(s) seguido(s)
+                  </span>
+                )}
+                {source.lastError && (
+                  <span className="mt-1 block rounded-control bg-red-50 px-2 py-1 text-red-700">
+                    Error: {source.lastError}
+                  </span>
+                )}
+              </div>
+            </article>
           ))}
         </section>
       )}
@@ -241,20 +313,22 @@ function WhatsAppHint({ source }: { source: { config: unknown } }) {
   const chatId = typeof config.chatId === "string" ? config.chatId : "";
 
   return (
-    <p className="text-xs text-zinc-500">
+    <p className="rounded-control border border-line bg-muted px-3 py-2 text-xs text-ink-soft">
       {chatId ? (
         <>
           Chat:{" "}
-          <code className="rounded bg-zinc-100 px-1 py-0.5">{chatId}</code>
+          <code className="rounded bg-surface px-1 py-0.5 font-mono text-ink">
+            {chatId}
+          </code>
         </>
       ) : (
         <>
           Sin chatId: corre{" "}
-          <code className="rounded bg-zinc-100 px-1 py-0.5">
+          <code className="rounded bg-surface px-1 py-0.5 font-mono text-ink">
             npm run whatsapp:chats
           </code>{" "}
           y pega el jid en config. El worker (
-          <code className="rounded bg-zinc-100 px-1 py-0.5">
+          <code className="rounded bg-surface px-1 py-0.5 font-mono text-ink">
             npm run whatsapp:start
           </code>
           ) solo lo consume si la fuente esta ACTIVE.

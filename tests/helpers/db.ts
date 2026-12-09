@@ -1,13 +1,14 @@
 import { createHash } from "crypto";
 import type {
-  Category,
   Post,
   PostStatus,
+  TopicMethod,
   Prisma,
   RawItem,
   Source,
   SourceStatus,
   SourceType,
+  Topic,
   User,
 } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -29,7 +30,9 @@ export function unique(prefix: string): string {
 
 export async function resetDatabase(): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "Post", "RawItem", "SourceRun", "Source", "Category", "User" RESTART IDENTITY CASCADE'
+    // PostTopic se vacia por CASCADE desde Post; Topic es dato de referencia
+    // de la migracion y se conserva entre tests.
+    'TRUNCATE TABLE "Post", "RawItem", "SourceRun", "Source", "Section", "User" RESTART IDENTITY CASCADE'
   );
 }
 
@@ -52,14 +55,28 @@ export async function createUser(
   });
 }
 
-export async function createCategory(
-  overrides: Partial<Prisma.CategoryUncheckedCreateInput> = {}
-): Promise<Category> {
-  return prisma.category.create({
+export async function createTopic(
+  overrides: Partial<Prisma.TopicUncheckedCreateInput> = {}
+): Promise<Topic> {
+  return prisma.topic.create({
     data: {
-      name: overrides.name ?? unique("Categoria"),
-      slug: overrides.slug ?? unique("categoria"),
+      name: overrides.name ?? unique("Tema"),
+      slug: overrides.slug ?? unique("tema"),
+      aliases: overrides.aliases ?? [],
+      sortOrder: overrides.sortOrder ?? 0,
+      active: overrides.active ?? true,
+      ...overrides,
     },
+  });
+}
+
+export async function assignTopic(
+  postId: string,
+  topicId: string,
+  method: TopicMethod = "RULE"
+): Promise<void> {
+  await prisma.postTopic.create({
+    data: { postId, topicId, method },
   });
 }
 

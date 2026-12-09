@@ -5,7 +5,7 @@ import {
   isDue,
 } from "@/adapters/index";
 import { RssAdapter } from "@/adapters/rss";
-import { SitemapWebAdapter } from "@/adapters/web";
+import { HtmlWebAdapter, SitemapWebAdapter } from "@/adapters/web";
 import { UnjbgAdapter } from "@/adapters/unjbg";
 import { FacebookAdapter } from "@/adapters/facebook";
 import { makeSource } from "../../helpers/sources";
@@ -22,6 +22,18 @@ describe("buildAdapter", () => {
       config: { adapter: "unjbg" },
     });
     expect(buildAdapter(source)).toBeInstanceOf(UnjbgAdapter);
+  });
+
+  it("crea el adaptador HTML cuando config.adapter lo pide", () => {
+    const source = makeSource({
+      type: "WEB",
+      config: {
+        adapter: "html",
+        listUrl: "https://example.test/noticias",
+        selectors: { title: "h2", link: "a" },
+      },
+    });
+    expect(buildAdapter(source)).toBeInstanceOf(HtmlWebAdapter);
   });
 
   it("usa el adaptador WEB generico para el resto de sitios", () => {

@@ -57,6 +57,7 @@ if [ "$MIGRATE" = 1 ]; then
   engine exec "${EXEC_TTY_ARGS[@]}" \
     -w /app \
     -e DATABASE_URL="$URL" \
+    -e DIRECT_URL="$URL" \
     -e NODE_ENV=test \
     "$DEV_APP_CONTAINER" npx prisma migrate deploy >/dev/null
 fi

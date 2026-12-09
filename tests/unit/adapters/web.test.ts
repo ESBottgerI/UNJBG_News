@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { SitemapWebAdapter } from "@/adapters/web";
+import { HtmlWebAdapter, SitemapWebAdapter } from "@/adapters/web";
 import { makeSource } from "../../helpers/sources";
 
 vi.mock("@/adapters/utils/http", () => ({
@@ -131,5 +131,138 @@ describe("SitemapWebAdapter", () => {
   it("falla claro si la fuente no tiene URL", async () => {
     const adapter = new SitemapWebAdapter(makeSource({ url: null }));
     await expect(adapter.fetchItems()).rejects.toThrow(/sin url/i);
+  });
+});
+
+const LIST_HTML = `<html><body>
+  <div class="noticia">
+    <h2 class="titulo">Titulo uno</h2>
+    <a class="enlace" href="/noticias/uno">Leer mas</a>
+    <time datetime="2026-11-20T08:00:00Z">20 nov</time>
+    <img class="foto" src="/img/uno.jpg" />
+    <p class="resumen">Bajada uno</p>
+  </div>
+  <div class="noticia">
+    <h2 class="titulo">Titulo dos</h2>
+    <a class="enlace" href="https://otro.test/dos">Leer mas</a>
+    <time datetime="2026-11-21">21 nov</time>
+    <img class="foto" src="img/dos.jpg" />
+    <p class="resumen">Bajada dos</p>
+  </div>
+</body></html>`;
+
+const HTML_SELECTORS = {
+  title: ".titulo",
+  link: "a.enlace",
+  date: "time",
+  image: "img.foto",
+  body: ".resumen",
+};
+
+function htmlSource(config: Record<string, unknown> = {}) {
+  return makeSource({
+    type: "WEB",
+    config: { adapter: "html", selectors: HTML_SELECTORS, ...config },
+  });
+}
+
+describe("HtmlWebAdapter", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("extrae titulo, fecha, cuerpo e imagen con los selectores configurados", async () => {
+    vi.mocked(fetchWithRetry).mockResolvedValue(response(LIST_HTML));
+
+    const items = await new HtmlWebAdapter(
+      htmlSource({ listUrl: "https://example.test/noticias/" })
+    ).fetchItems();
+
+    expect(fetchWithRetry).toHaveBeenCalledWith(
+      "https://example.test/noticias/",
+      { timeoutMs: 20_000 }
+    );
+    expect(items).toHaveLength(2);
+    expect(items[0]).toMatchObject({
+      externalId: "https://example.test/noticias/uno",
+      title: "Titulo uno",
+      body: "Bajada uno",
+      images: ["https://example.test/img/uno.jpg"],
+      publishedAt: "2026-11-20T08:00:00Z",
+    });
+    expect(items[1]).toMatchObject({
+      externalId: "https://otro.test/dos",
+      title: "Titulo dos",
+      body: "Bajada dos",
+      images: ["https://example.test/noticias/img/dos.jpg"],
+      publishedAt: "2026-11-21",
+    });
+  });
+
+  it("normaliza URLs relativas contra listUrl", async () => {
+    vi.mocked(fetchWithRetry).mockResolvedValue(
+      response(`<div class="noticia">
+        <h2 class="titulo">Noticia relativa</h2>
+        <a class="enlace" href="../notas/uno">Leer mas</a>
+        <img class="foto" src="img.jpg" />
+      </div>`)
+    );
+
+    const items = await new HtmlWebAdapter(
+      htmlSource({ listUrl: "https://example.test/seccion/index.html" })
+    ).fetchItems();
+
+    expect(items[0]).toMatchObject({
+      externalId: "https://example.test/notas/uno",
+      images: ["https://example.test/seccion/img.jpg"],
+      body: "",
+    });
+  });
+
+  it("usa source.url cuando no hay listUrl", async () => {
+    vi.mocked(fetchWithRetry).mockResolvedValue(response(LIST_HTML));
+
+    const items = await new HtmlWebAdapter(
+      htmlSource({ listUrl: undefined })
+    ).fetchItems();
+
+    expect(fetchWithRetry).toHaveBeenCalledWith("https://example.test/", {
+      timeoutMs: 20_000,
+    });
+    expect(items[0].externalId).toBe("https://example.test/noticias/uno");
+  });
+
+  it("falla claro si faltan selectores obligatorios", async () => {
+    const sinTitle = new HtmlWebAdapter(
+      makeSource({ config: { adapter: "html", selectors: { link: "a" } } })
+    );
+    await expect(sinTitle.fetchItems()).rejects.toThrow(
+      /selectores obligatorios \(title\)/i
+    );
+
+    const sinTitleNiLink = new HtmlWebAdapter(
+      makeSource({ config: { adapter: "html", selectors: {} } })
+    );
+    await expect(sinTitleNiLink.fetchItems()).rejects.toThrow(
+      /selectores obligatorios \(title, link\)/i
+    );
+
+    const sinSelectors = new HtmlWebAdapter(
+      makeSource({ config: { adapter: "html" } })
+    );
+    await expect(sinSelectors.fetchItems()).rejects.toThrow(/selectores/i);
+
+    expect(fetchWithRetry).not.toHaveBeenCalled();
+  });
+
+  it("respeta maxItems y requestDelayMs", async () => {
+    vi.mocked(fetchWithRetry).mockResolvedValue(response(LIST_HTML));
+
+    const items = await new HtmlWebAdapter(
+      htmlSource({ maxItems: 1, requestDelayMs: 25 })
+    ).fetchItems();
+
+    expect(items).toHaveLength(1);
+    expect(sleep).toHaveBeenCalledWith(25);
   });
 });

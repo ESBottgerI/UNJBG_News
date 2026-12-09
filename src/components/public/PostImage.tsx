@@ -18,8 +18,13 @@ export function PostImage({
 }) {
   if (!src) {
     return (
-      <div className={`flex items-center justify-center bg-[#ececec] ${className}`}>
-        <span className="text-xs text-[#999]">Sin imagen</span>
+      <div
+        aria-hidden="true"
+        className={`flex items-center justify-center bg-muted ${className}`}
+      >
+        <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-label">
+          NCA
+        </span>
       </div>
     );
   }

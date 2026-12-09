@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import type { Source } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { ingestItem } from "../lib/ingest";
@@ -6,12 +7,22 @@ import { sendAlert } from "../lib/alerts";
 import { envInt } from "../lib/config";
 import { logger } from "../lib/logger";
 import { buildAdapter, INGESTIBLE_TYPES, isDue } from "./index";
+import { shouldAlertOnFailure } from "../lib/adaptation/policies";
+import {
+  isWithinIngestWindow,
+  resolveIngestSince,
+} from "../lib/adaptation/ingest-window";
 import type { AdapterRunResult } from "./types";
 
 const INGESTIBLE = new Set<string>(INGESTIBLE_TYPES);
 const ALERT_AFTER_FAILURES = envInt("ALERT_AFTER_FAILURES", 3);
+// Se pausa la fuente al mismo umbral en que se alerta (3 por defecto).
+export const PAUSE_AFTER_FAILURES = ALERT_AFTER_FAILURES;
+// Jitter máximo antes de procesar cada fuente (0..30 s).
+export const MAX_JITTER_MS = 30_000;
 const MAX_ERROR_LENGTH = 2000;
 
+// @uwe UC-01 / UC-10 / UC-11 / UC-20 — Runner de adaptadores.
 // Runner de adaptadores: corre el adaptador de una fuente, entrega cada item
 // al pipeline de ingesta (que hace dedup) y registra el resultado en la fuente
 // (lastRunAt / lastError) y en el historial SourceRun (Fase 7).
@@ -45,6 +56,10 @@ export async function runAdapterForSource(
     await markSourceError(source, message, startedAt, {});
     return { sourceId, fetched: 0, newItems: 0, duplicates: 0, error: message };
   }
+
+  // Ventana de ingesta: solo noticias desde el 01/09/2026 por defecto.
+  const since = resolveIngestSince(source);
+  fetched = fetched.filter((item) => isWithinIngestWindow(item.publishedAt, since));
 
   let newItems = 0;
   let duplicates = 0;
@@ -105,9 +120,30 @@ export async function runAdapterForSource(
   return result;
 }
 
+export type RunnerOptions = {
+  // Inyectable para que los tests no dependan de setTimeout real.
+  sleep?: (ms: number) => Promise<void>;
+  // Las corridas programadas de 6/18 ignoran pollIntervalMinutes.
+  forceDue?: boolean;
+};
+
+const defaultSleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
+
+// Jitter determinista por fuente: el mismo id siempre espera lo mismo, entre
+// 0 y MAX_JITTER_MS. Así se reparten las corridas sin depender de Math.random.
+export function jitterForSource(sourceId: string): number {
+  const hash = createHash("sha256").update(sourceId).digest();
+  return hash.readUInt32BE(0) % (MAX_JITTER_MS + 1);
+}
+
 // Corre las fuentes WEB/RSS activas que les toque (según pollIntervalMinutes).
 // El scheduler (instrumentation.ts) llama a esto cada minuto.
-export async function runDueSources(maxSources = 5): Promise<AdapterRunResult[]> {
+export async function runDueSources(
+  maxSources = 5,
+  options: RunnerOptions = {}
+): Promise<AdapterRunResult[]> {
+  const sleep = options.sleep ?? defaultSleep;
   const sources = await prisma.source.findMany({
     where: {
       status: "ACTIVE",
@@ -115,10 +151,14 @@ export async function runDueSources(maxSources = 5): Promise<AdapterRunResult[]>
     },
   });
 
-  const due = sources.filter((s) => isDue(s)).slice(0, maxSources);
+  const due = sources
+    .filter((s) => options.forceDue || isDue(s))
+    .slice(0, maxSources);
 
   const results: AdapterRunResult[] = [];
   for (const source of due) {
+    // Reparte la carga: cada fuente entra en un momento distinto del minuto.
+    await sleep(jitterForSource(source.id));
     results.push(await runAdapterForSource(source.id));
   }
   return results;
@@ -197,14 +237,23 @@ async function markSourceError(
   const finishedAt = new Date();
   const durationMs = finishedAt.getTime() - startedAt.getTime();
   const safeMessage = truncate(message);
+  const nextFailures = source.consecutiveFailures + 1;
+  const paused = nextFailures >= PAUSE_AFTER_FAILURES;
+  // El ultimo error conserva el motivo y anade por que dejo de correrse.
+  const storedError = paused
+    ? truncate(
+        `${safeMessage} (fuente pausada tras ${nextFailures} fallos consecutivos)`
+      )
+    : safeMessage;
 
-  const updated = await prisma.source.update({
+  await prisma.source.update({
     where: { id: source.id },
     data: {
       lastRunAt: finishedAt,
       lastDurationMs: durationMs,
-      lastError: safeMessage,
+      lastError: storedError,
       consecutiveFailures: { increment: 1 },
+      ...(paused ? { status: "PAUSED" as const } : {}),
     },
   });
 
@@ -227,15 +276,18 @@ async function markSourceError(
     sourceName: source.name,
     sourceType: source.type,
     durationMs,
-    consecutiveFailures: updated.consecutiveFailures,
+    consecutiveFailures: nextFailures,
     error: safeMessage,
   });
 
   // Alerta solo al cruzar el umbral (evita un mensaje por cada fallo seguido).
-  if (updated.consecutiveFailures === ALERT_AFTER_FAILURES) {
+  // Si ademas se pauso la fuente, el mismo aviso lo menciona.
+  if (shouldAlertOnFailure(nextFailures, ALERT_AFTER_FAILURES)) {
     void sendAlert({
       title: "Fuente con fallos repetidos",
-      message: `${source.name} (${source.type}) fallo ${ALERT_AFTER_FAILURES} veces seguidas. Ultimo error: ${safeMessage}`,
+      message: paused
+        ? `${source.name} (${source.type}) fue pausada tras ${nextFailures} fallos consecutivos. Ultimo error: ${safeMessage}`
+        : `${source.name} (${source.type}) fallo ${ALERT_AFTER_FAILURES} veces seguidas. Ultimo error: ${safeMessage}`,
       sourceId: source.id,
       level: "error",
     });

@@ -1,10 +1,15 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // El runner es Debian 12 (OpenSSL 3.0). Se fija explicitamente para no
+  // depender de la deteccion del build.
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Conexion directa (o session pooler) para migraciones y backups.
+  directUrl = env("DIRECT_URL")
 }
 
 enum SourceType {
@@ -23,6 +28,43 @@ enum SourceStatus {
 enum UserRole {
   ADMIN
   EDITOR
+}
+
+// Fase 9: taxonomia jerarquica general / facultad / escuela.
+enum SectionKind {
+  GENERAL
+  FACULTAD
+  ESCUELA
+}
+
+// Fase 10: los temas son un eje transversal, independiente de Section.
+enum TopicMethod {
+  MANUAL
+  RULE
+  MODEL
+}
+
+model Section {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String
+  kind        SectionKind
+  parentId    String?
+  parent      Section?    @relation("SectionTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children    Section[]   @relation("SectionTree")
+  // Siglas y variantes usadas por el clasificador (p. ej. "FACS", "esis").
+  aliases     String[]    @default([])
+  description String?
+  sortOrder   Int         @default(0)
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  posts             Post[]
+  defaultForSources Source[] @relation("SourceDefaultSection")
+
+  @@index([kind, sortOrder])
+  @@index([parentId])
 }
 
 enum IngestStatus {
@@ -57,6 +99,9 @@ model Source {
   lastSuccessAt       DateTime?
   lastDurationMs      Int?
   consecutiveFailures Int          @default(0)
+  // Fase 9: seccion asignada por defecto a las noticias de esta fuente.
+  defaultSectionId    String?
+  defaultSection      Section?     @relation("SourceDefaultSection", fields: [defaultSectionId], references: [id], onDelete: SetNull)
   createdAt           DateTime     @default(now())
   updatedAt           DateTime     @updatedAt
 
@@ -65,6 +110,7 @@ model Source {
   runs     SourceRun[]
 
   @@unique([name, type])
+  @@index([defaultSectionId])
 }
 
 // Historial de corridas de un adaptador (Fase 7). Sirve para ver si una fuente
@@ -97,15 +143,6 @@ model User {
   moderatedPosts Post[]
 }
 
-model Category {
-  id        String   @id @default(cuid())
-  slug      String   @unique
-  name      String   @unique
-  createdAt DateTime @default(now())
-
-  posts Post[]
-}
-
 model RawItem {
   id          String       @id @default(cuid())
   sourceId    String
@@ -126,36 +163,74 @@ model RawItem {
 }
 
 model Post {
-  id          String     @id @default(cuid())
-  rawItem     RawItem?   @relation(fields: [rawItemId], references: [id], onDelete: SetNull)
-  rawItemId   String?    @unique
-  category    Category?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  categoryId  String?
-  source      Source?    @relation(fields: [sourceId], references: [id], onDelete: SetNull)
-  sourceId    String?
-  title       String
-  bodyHtml    String
-  imageUrl    String?
-  thumbnailUrl String?
-  imageMeta   Json?
-  status      PostStatus @default(DRAFT)
-  author      User?      @relation(fields: [authorId], references: [id], onDelete: SetNull)
-  authorId    String?
-  publishedAt DateTime?
-  moderatedAt DateTime?
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id                String                   @id @default(cuid())
+  rawItem           RawItem?                 @relation(fields: [rawItemId], references: [id], onDelete: SetNull)
+  rawItemId         String?                  @unique
+  // Fase 10: archivado editorial de Varios (sale de feeds y sitemap, noindex).
+  archived          Boolean                  @default(false)
+  // Fase 9: clasificacion por seccion.
+  section           Section?                 @relation(fields: [sectionId], references: [id], onDelete: SetNull)
+  sectionId         String?
+  sectionMethod     String? // SOURCE | RULE | MIGRATION | MANUAL | FALLBACK
+  sectionConfidence Float?
+  source            Source?                  @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  sourceId          String?
+  title             String
+  bodyHtml          String
+  imageUrl          String?
+  thumbnailUrl      String?
+  imageMeta         Json?
+  status            PostStatus               @default(DRAFT)
+  author            User?                    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId          String?
+  publishedAt       DateTime?
+  moderatedAt       DateTime?
+  createdAt         DateTime                 @default(now())
+  updatedAt         DateTime                 @updatedAt
   // Columna tsvector gestionada por trigger (Fase 5/6). Prisma la expone como
   // Unsupported porque no puede mapear tsvector; la busqueda se hace con SQL.
-  searchVector Unsupported("tsvector")?
-  views        Int        @default(0)
+  searchVector      Unsupported("tsvector")?
+  views             Int                      @default(0)
+  topics            PostTopic[]
 
   @@index([status, publishedAt])
   @@index([status, views])
-  @@index([categoryId])
+  @@index([archived, status, publishedAt])
+  @@index([sectionId, status, publishedAt])
   @@index([title])
   // Estos indices los crea la migracion de Fase 5 con SQL. Se declaran aqui
   // para que Prisma no los detecte como "sobrantes" y quiera borrarlos.
   @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Post_title_trgm_idx")
   @@index([searchVector], type: Gin, map: "Post_searchVector_idx")
+}
+
+model Topic {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  name        String      @unique
+  description String?
+  aliases     String[]    @default([])
+  sortOrder   Int         @default(0)
+  active      Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  posts PostTopic[]
+
+  @@index([active, sortOrder])
+}
+
+model PostTopic {
+  postId     String
+  topicId    String
+  method     TopicMethod
+  confidence Float?
+  assignedBy String?
+  createdAt  DateTime    @default(now())
+
+  post  Post  @relation(fields: [postId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@id([postId, topicId])
+  @@index([topicId, postId])
 }

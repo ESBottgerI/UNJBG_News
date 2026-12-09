@@ -99,6 +99,55 @@ describe("UnjbgAdapter", () => {
     expect(items[1].images).toEqual([]);
   });
 
+  it("trae mas de 24 items para cubrir el backfill desde septiembre", async () => {
+    const many = Array.from({ length: 30 }, (_, index) => ({
+      ...section.releases[0],
+      id: `r${index}`,
+      title: `Titular ${index}`,
+      date: "2026-10-18T10:00:00Z",
+    }));
+    vi.mocked(fetchJson).mockImplementation(async (url: string) => {
+      if (url.includes("/detail/")) return detail as never;
+      return { ...section, releases: many } as never;
+    });
+
+    const adapter = new UnjbgAdapter(
+      makeSource({ url: `${BASE}/${SECTION_ID}` })
+    );
+    const items = await adapter.fetchItems();
+
+    expect(items).toHaveLength(30);
+    expect(items.at(-1)?.externalId).toBe("r29");
+  });
+
+  it("recorre paginas hasta encontrar la fecha de corte", async () => {
+    const older = Array.from({ length: 12 }, (_, index) => ({
+      ...section.releases[0],
+      id: `old${index}`,
+      date: "2026-08-30T10:00:00Z",
+    }));
+    const newer = Array.from({ length: 12 }, (_, index) => ({
+      ...section.releases[0],
+      id: `new${index}`,
+      date: "2026-11-20T10:00:00Z",
+    }));
+    let call = 0;
+    vi.mocked(fetchJson).mockImplementation(async (url: string) => {
+      if (url.includes("/detail/")) return detail as never;
+      const page = Number(url.split("/").at(-1));
+      call += 1;
+      if (page === 0) return { ...section, releases: newer, releasesPages: 25 } as never;
+      if (page === 1) return { ...section, releases: older, releasesPages: 25 } as never;
+      return { ...section, releases: [], releasesPages: 25 } as never;
+    });
+
+    const adapter = new UnjbgAdapter(makeSource({ url: `${BASE}/${SECTION_ID}` }));
+    const items = await adapter.fetchItems();
+
+    expect(items).toHaveLength(12);
+    expect(call).toBe(2);
+  });
+
   it("usa config.sectionId antes que el ultimo segmento de la URL", async () => {
     vi.mocked(fetchJson).mockResolvedValue(section as never);
 

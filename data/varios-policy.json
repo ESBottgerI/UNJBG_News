@@ -1,0 +1,15 @@
+{
+  "sectionSlug": "varios",
+  "decision": "ARCHIVE",
+  "publishing": {
+    "httpStatus": 200,
+    "index": false,
+    "follow": true
+  },
+  "feeds": false,
+  "sitemap": false,
+  "related": false,
+  "migrations": [],
+  "unpublished": [],
+  "reason": "El contenido heredado de Varios no es institucional. Se conserva por valor historico, pero no debe posicionarse ni competir con las secciones reales. No hay posts migrados ni despublicados, por lo que no se usan 308 ni 410."
+}

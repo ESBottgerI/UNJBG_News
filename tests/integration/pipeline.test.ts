@@ -1,6 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  createCategory,
   createRawItem,
   createSource,
   disconnect,
@@ -108,29 +107,34 @@ describe("processRawItem", () => {
     expect(post?.bodyHtml).not.toContain("alert");
   });
 
-  it("asigna la categoria detectada cuando existe en la base", async () => {
+  it("asigna temas por regla usando los alias sembrados", async () => {
     const source = await createSource();
-    const category = await createCategory({ name: "UNJBG", slug: "unjbg" });
+    const investigacion = await prisma.topic.findUniqueOrThrow({
+      where: { slug: "investigacion" },
+    });
     const raw = await rawWithBody(
       source.id,
-      "La Universidad Nacional Jorge Basadre Grohmann anuncio medidas."
+      "El laboratorio de la UNJBG presento una nueva investigacion."
     );
 
     const post = await processRawItem(raw.id);
+    const assignments = await prisma.postTopic.findMany({
+      where: { postId: post!.id },
+    });
 
-    expect(post?.categoryId).toBe(category.id);
+    expect(assignments.map((a) => a.topicId)).toContain(investigacion.id);
+    expect(assignments.every((a) => a.method === "RULE")).toBe(true);
   });
 
-  it("deja la categoria en null si la detectada no esta creada", async () => {
+  it("permite posts sin temas cuando no hay coincidencias", async () => {
     const source = await createSource();
-    const raw = await rawWithBody(
-      source.id,
-      "La Universidad Nacional Jorge Basadre Grohmann anuncio medidas."
-    );
+    const raw = await rawWithBody(source.id, "Noticia sin palabras clave");
 
     const post = await processRawItem(raw.id);
 
-    expect(post?.categoryId).toBeNull();
+    await expect(
+      prisma.postTopic.count({ where: { postId: post!.id } })
+    ).resolves.toBe(0);
   });
 
   it("guarda las imagenes procesadas en la portada y en imageMeta", async () => {

@@ -1,0 +1,138 @@
+[
+  {
+    "slug": "academico",
+    "name": "Académico",
+    "description": "Docencia, cursos, evaluaciones y gestión académica.",
+    "aliases": [
+      "academico",
+      "docencia",
+      "clases",
+      "cursos",
+      "estudios",
+      "formacion academica",
+      "evaluacion",
+      "examenes",
+      "grados academicos",
+      "titulos"
+    ],
+    "sortOrder": 10
+  },
+  {
+    "slug": "investigacion",
+    "name": "Investigación",
+    "description": "Proyectos, publicaciones y actividad científica.",
+    "aliases": [
+      "investigacion",
+      "ciencia",
+      "cientifico",
+      "paper",
+      "articulo cientifico",
+      "proyecto de investigacion",
+      "laboratorio",
+      "patente",
+      "publicacion",
+      "tesis"
+    ],
+    "sortOrder": 20
+  },
+  {
+    "slug": "admision",
+    "name": "Admisión",
+    "description": "Postulación, matrícula e ingreso a la universidad.",
+    "aliases": [
+      "admision",
+      "inscripcion",
+      "matricula",
+      "postulacion",
+      "convocatoria de admision",
+      "examen de admision",
+      "ingreso universitario",
+      "becas"
+    ],
+    "sortOrder": 30
+  },
+  {
+    "slug": "deportes",
+    "name": "Deportes",
+    "description": "Actividad deportiva y competencias.",
+    "aliases": [
+      "deportes",
+      "deporte",
+      "futbol",
+      "basquet",
+      "voley",
+      "atletismo",
+      "torneo",
+      "campeonato",
+      "gimnasio",
+      "natacion"
+    ],
+    "sortOrder": 40
+  },
+  {
+    "slug": "cultura",
+    "name": "Cultura",
+    "description": "Arte, música, literatura y eventos culturales.",
+    "aliases": [
+      "cultura",
+      "cultural",
+      "arte",
+      "artes",
+      "musica",
+      "teatro",
+      "danza",
+      "exposicion",
+      "festival",
+      "literatura"
+    ],
+    "sortOrder": 50
+  },
+  {
+    "slug": "extension",
+    "name": "Extensión",
+    "description": "Proyección social y responsabilidad universitaria.",
+    "aliases": [
+      "extension",
+      "extension universitaria",
+      "responsabilidad social",
+      "voluntariado",
+      "proyeccion social",
+      "servicio a la comunidad",
+      "capacitacion externa"
+    ],
+    "sortOrder": 60
+  },
+  {
+    "slug": "salud",
+    "name": "Salud",
+    "description": "Salud pública, medicina y bienestar.",
+    "aliases": [
+      "salud",
+      "salud publica",
+      "medicina",
+      "hospital",
+      "paciente",
+      "epidemiologia",
+      "vacunacion",
+      "nutricion",
+      "enfermeria",
+      "odontologia"
+    ],
+    "sortOrder": 70
+  },
+  {
+    "slug": "internacional",
+    "name": "Internacional",
+    "description": "Cooperación, movilidad y relaciones internacionales.",
+    "aliases": [
+      "internacional",
+      "extranjero",
+      "exterior",
+      "cooperacion internacional",
+      "movilidad",
+      "intercambio",
+      "convenio internacional"
+    ],
+    "sortOrder": 80
+  }
+]
