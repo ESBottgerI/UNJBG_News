@@ -8,6 +8,9 @@
 // horizontal ni leaderboard por decision del proyecto):
 //   - "box":  300x250 (columna derecha)
 //   - "tall": 160x600 (columna izquierda)
+//
+// Fase 11: los anuncios quedan ocultos en movil y usan una superficie discreta
+// para no competir con el contenido editorial.
 
 export type AdVariant = "box" | "tall";
 
@@ -32,12 +35,12 @@ export function AdSlot({
     <div
       data-ad-slot={variant}
       aria-hidden="true"
-      className={`mx-auto flex flex-col items-center justify-center border border-[#ccc] bg-[#f0f0f0] text-center ${SIZES[variant]} ${className}`}
+      className={`mx-auto hidden flex-col items-center justify-center rounded-card border border-dashed border-line bg-muted text-center shadow-card md:flex ${SIZES[variant]} ${className}`}
     >
-      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#888]">
+      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-label">
         Publicidad
       </span>
-      <span className="mt-1 text-[10px] text-[#aaa]">{LABELS[variant]}</span>
+      <span className="mt-1 text-[10px] text-label">{LABELS[variant]}</span>
     </div>
   );
 }

@@ -42,7 +42,7 @@ export type PostInvariantInput = {
   views: number;
 };
 
-export type CategoryInvariantInput = {
+export type TopicInvariantInput = {
   name: string;
   slug: string;
 };
@@ -141,18 +141,16 @@ export function checkPostInvariants(post: PostInvariantInput): string[] {
   return violations;
 }
 
-export function checkCategoryInvariants(
-  category: CategoryInvariantInput
-): string[] {
+export function checkTopicInvariants(topic: TopicInvariantInput): string[] {
   const violations: string[] = [];
-  if (category.name.trim().length === 0) {
-    violations.push("Category.name no puede estar vacio");
+  if (topic.name.trim().length === 0) {
+    violations.push("Topic.name no puede estar vacio");
   }
-  if (category.slug.trim().length === 0) {
-    violations.push("Category.slug no puede estar vacio");
+  if (topic.slug.trim().length === 0) {
+    violations.push("Topic.slug no puede estar vacio");
   }
-  if (category.slug !== category.slug.toLowerCase()) {
-    violations.push("Category.slug debe estar en minusculas");
+  if (topic.slug !== topic.slug.toLowerCase()) {
+    violations.push("Topic.slug debe estar en minusculas");
   }
   return violations;
 }

@@ -25,6 +25,10 @@ import { sendAlert } from "@/lib/alerts";
 type RunnerModule = typeof import("@/adapters/runner");
 let runner: RunnerModule;
 
+// El jitter deterministico puede ser de hasta MAX_JITTER_MS; el runner ya
+// expone `sleep` para inyectarlo y que los tests no dependan del reloj.
+const noSleep = async (): Promise<void> => {};
+
 function adapterReturning(
   items: Array<{
     externalId: string;
@@ -262,7 +266,7 @@ describe("runDueSources", () => {
 
     vi.mocked(buildAdapter).mockReturnValue(adapterReturning([]) as never);
 
-    const results = await runner.runDueSources();
+    const results = await runner.runDueSources(undefined, { sleep: noSleep });
 
     expect(results.map((r) => r.sourceId)).toEqual([due.id]);
     expect(buildAdapter).toHaveBeenCalledTimes(1);
@@ -275,7 +279,7 @@ describe("runDueSources", () => {
 
     vi.mocked(buildAdapter).mockReturnValue(adapterReturning([]) as never);
 
-    const results = await runner.runDueSources(2);
+    const results = await runner.runDueSources(2, { sleep: noSleep });
 
     expect(results).toHaveLength(2);
   });

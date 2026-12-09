@@ -1,9 +1,11 @@
 node_modules
 .next
 .next-e2e
+.next-prod*
 .git
 docs
 deploy/certs
+deploy/certbot
 .env*
 *.tsbuildinfo
 next-env.d.ts

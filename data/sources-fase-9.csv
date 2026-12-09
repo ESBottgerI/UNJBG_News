@@ -1,0 +1,48 @@
+nombre,tipo,url,seccion,autopublicar,intervalo_min,notas
+UNJBG Noticias (WEB),WEB,https://unjbg.edu.pe/0022ba85-8ffb-4e47-2850-08d7986baac7,general,si,30,portal oficial
+UNJBG Comunicados (WEB),WEB,https://unjbg.edu.pe/ecbc3691-7440-4c6f-b242-08dc0151b45c,general,si,30,portal oficial
+UNJBG Publicaciones Oficiales (WEB),WEB,https://unjbg.edu.pe/publicaciones-oficiales,general,si,60,portal oficial
+Escuela de Ingenieria de Minas (Facebook),FACEBOOK,https://www.facebook.com/share/1c8dRpv1xr/,facultad-de-ingenieria/escuela-de-ingenieria-de-minas,no,120,validar salud
+Escuela de Ingenieria en Informatica y Sistemas (Facebook),FACEBOOK,https://www.facebook.com/people/Ingenier%C3%ADa-en-Inform%C3%A1tica-y-Sistemas-UNJBG/100064734548747/#,facultad-de-ingenieria/escuela-de-ingenieria-en-informatica-y-sistemas,no,120,validar salud
+Escuela de Ingenieria Quimica (Facebook),FACEBOOK,https://www.facebook.com/share/1EFuCpx82p/,facultad-de-ingenieria/escuela-de-ingenieria-quimica,no,120,validar salud
+Escuela de Ingenieria Metalurgica (Facebook),FACEBOOK,https://www.facebook.com/share/1E3qMSbMkN/,facultad-de-ingenieria/escuela-de-ingenieria-metalurgica,no,120,validar salud
+Escuela de Arquitectura (Facebook),FACEBOOK,https://www.facebook.com/share/1KVJkkmKdq/,facultad-de-ingenieria-civil-arquitectura-y-geotecnia/escuela-de-arquitectura,no,120,validar salud
+Escuela de Ingenieria Civil (Facebook),FACEBOOK,https://www.facebook.com/share/1FXvpbm1ru/,facultad-de-ingenieria-civil-arquitectura-y-geotecnia/escuela-de-ingenieria-civil,no,120,validar salud
+Escuela de Artes (Facebook),FACEBOOK,https://www.facebook.com/share/154N6haZZnK/,facultad-de-ingenieria-civil-arquitectura-y-geotecnia/escuela-de-artes,no,120,validar salud
+Escuela de Medicina Humana (Facebook),FACEBOOK,https://www.facebook.com/share/1Cwgtgx8Hq/,facultad-de-ciencias-de-la-salud/escuela-de-medicina-humana,no,120,validar salud
+Escuela de Obstetricia (Facebook),FACEBOOK,https://www.facebook.com/share/1Cc3DSUvQq/,facultad-de-ciencias-de-la-salud/escuela-de-obstetricia,no,120,validar salud
+Escuela de Enfermeria (Facebook),FACEBOOK,https://www.facebook.com/share/19srWXcPkb/,facultad-de-ciencias-de-la-salud/escuela-de-enfermeria,no,120,validar salud
+Escuela de Odontologia (Facebook),FACEBOOK,https://www.facebook.com/share/1C4ey4xnXx/,facultad-de-ciencias-de-la-salud/escuela-de-odontologia,no,120,validar salud
+Escuela de Agronomia (Facebook),FACEBOOK,https://www.facebook.com/share/1FghpJzq27/,facultad-de-ciencias-agropecuarias/escuela-de-agronomia,no,120,validar salud
+Escuela de Economia Agraria (Facebook),FACEBOOK,https://www.facebook.com/share/18WstLJ2vn/,facultad-de-ciencias-agropecuarias/escuela-de-economia-agraria,no,120,validar salud
+Escuela de Medicina Veterinaria y Zootecnia (Facebook),FACEBOOK,https://www.facebook.com/share/1E2vQzYU2A/,facultad-de-ciencias-agropecuarias/escuela-de-medicina-veterinaria-y-zootecnia,no,120,validar salud
+Escuela de Ingenieria Pesquera (Facebook),FACEBOOK,https://www.facebook.com/share/1JxdVeDomv/,facultad-de-ciencias-agropecuarias/escuela-de-ingenieria-pesquera,no,120,validar salud
+Escuela de Ingenieria en Industrias Alimentarias (Facebook),FACEBOOK,https://www.facebook.com/share/1HHkKRijCu/,facultad-de-ciencias-agropecuarias/escuela-de-ingenieria-en-industrias-alimentarias,no,120,validar salud
+Escuela de Ingenieria Ambiental (Facebook),FACEBOOK,https://www.facebook.com/share/1FST3pQGvt/,facultad-de-ciencias-agropecuarias/escuela-de-ingenieria-ambiental,no,120,validar salud
+Escuela de Ciencias Contables y Financieras (Facebook),FACEBOOK,https://www.facebook.com/share/1DxZ86HCPi/,facultad-de-ciencias-juridicas-y-empresariales/escuela-de-ciencias-contables-y-financieras,no,120,validar salud
+Escuela de Derecho y Ciencias Politicas (Facebook),FACEBOOK,https://www.facebook.com/share/19BtWNfWsG/,facultad-de-ciencias-juridicas-y-empresariales/escuela-de-derecho-y-ciencias-politicas,no,120,validar salud
+Escuela de Ingenieria Comercial (Facebook),FACEBOOK,https://www.facebook.com/share/1Md24f5iPU/,facultad-de-ciencias-juridicas-y-empresariales/escuela-de-ingenieria-comercial,no,120,validar salud
+Escuela de Ciencias de la Comunicacion (Facebook),FACEBOOK,https://www.facebook.com/share/1JCKAKjMsJ/,facultad-de-educacion-comunicacion-y-humanidades/escuela-de-ciencias-de-la-comunicacion,no,120,validar salud
+Escuela de Historia (Facebook),FACEBOOK,https://www.facebook.com/share/1EU192VmRX/,facultad-de-educacion-comunicacion-y-humanidades/escuela-de-historia,no,120,validar salud
+Escuela de Psicologia (Facebook),FACEBOOK,https://www.facebook.com/share/1E3ZXhWzTr/,facultad-de-educacion-comunicacion-y-humanidades/escuela-de-psicologia,no,120,validar salud
+Escuela de Educacion SPRO (Facebook),FACEBOOK,https://www.facebook.com/share/1Huje9aJXK/,facultad-de-educacion-comunicacion-y-humanidades/escuela-de-educacion,no,120,variante spro de ESED; validar salud
+"Facultad de Educacion, Comunicacion y Humanidades (Facebook)",FACEBOOK,https://www.facebook.com/share/192VWGjgYi/,facultad-de-educacion-comunicacion-y-humanidades,no,120,validar salud
+Facultad de Ciencias de la Salud (Facebook),FACEBOOK,https://www.facebook.com/share/19rrnbQX2z/,facultad-de-ciencias-de-la-salud,no,120,validar salud
+Facultad de Ciencias Agropecuarias (Facebook),FACEBOOK,https://www.facebook.com/share/1AG6Xy7roe/,facultad-de-ciencias-agropecuarias,no,120,validar salud
+Facultad de Ciencias Juridicas y Empresariales (Facebook),FACEBOOK,https://www.facebook.com/share/1YuDPnSxjk/,facultad-de-ciencias-juridicas-y-empresariales,no,120,validar salud
+Facultad de Ingenieria (Facebook),FACEBOOK,https://www.facebook.com/share/1GKv4VPSsC/,facultad-de-ingenieria,no,120,validar salud
+Facultad de Ciencias (Facebook),FACEBOOK,https://www.facebook.com/share/1CDVGXRwUM/,facultad-de-ciencias,no,120,validar salud
+"Facultad de Ingenieria Civil, Arquitectura y Geotecnia (Facebook)",FACEBOOK,https://www.facebook.com/p/FIAG-UNJBG-100057158751662/,facultad-de-ingenieria-civil-arquitectura-y-geotecnia,no,120,validar salud
+UNJBG OCIM (Facebook),FACEBOOK,https://www.facebook.com/UNJBG.ocim/,general,no,120,pagina institucional; validar salud
+Comedor Universitario (Facebook),FACEBOOK,https://www.facebook.com/share/1TzKWmuaT8/,general,no,120,duplicado resuelto: se conserva la pagina institucional; pagina de alumnos omitida: https://www.facebook.com/share/1HbMztWEuZ/
+ITEL UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1EFLwXJwbc/,general,no,120,pagina institucional; validar salud
+Admision UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1Ef7bNYwPK/,general,no,120,pagina institucional; validar salud
+CEPU UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1Fd8kSE22j/,general,no,120,pagina institucional; validar salud
+Vicerrectorado de Investigacion (Facebook),FACEBOOK,https://www.facebook.com/share/1FigRDKBU6/,general,no,120,pagina institucional; validar salud
+RECU UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1FNHjxLNmw/,general,no,120,pagina institucional; validar salud
+OCRI UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1HfAYvGfQw/,general,no,120,pagina institucional; validar salud
+DRSU UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1EHcSRyjyj/,general,no,120,pagina institucional; validar salud
+Biblioteca Central UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/1KbGvD2QRR/,general,no,120,pagina institucional; validar salud
+INKU UNJBG (Facebook),FACEBOOK,https://www.facebook.com/share/199fJzSBJp/,general,no,120,pagina institucional; validar salud
+Vida Universitaria (Facebook),FACEBOOK,https://www.facebook.com/share/1Ew3hjEwVe/,general,no,120,pagina de alumnos; no oficial; revisar
+UNJBG Grupo de Alumnos (Facebook),FACEBOOK,https://facebook.com/groups/2043096719504792/,general,no,120,pagina de alumnos; no oficial; revisar

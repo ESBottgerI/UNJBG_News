@@ -16,8 +16,13 @@ export function canModerate(actor: Actor | null | undefined): actor is Actor {
   return actor?.role === "ADMIN" || actor?.role === "EDITOR";
 }
 
-/** Solo ADMIN puede gestionar fuentes, categorías y usuarios. */
+/** Solo ADMIN puede gestionar fuentes, categorías y USUARIOS. */
 export function canManageSources(actor: Actor | null | undefined): boolean {
+  return actor?.role === "ADMIN";
+}
+
+/** Solo ADMIN puede ver/gestionar las cuentas del panel. */
+export function canManageUsers(actor: Actor | null | undefined): boolean {
   return actor?.role === "ADMIN";
 }
 
@@ -25,6 +30,13 @@ export function canManageSources(actor: Actor | null | undefined): boolean {
 export function assertCanManageSources(actor: Actor): void {
   if (!canManageSources(actor)) {
     throw new Error(ADMIN_ONLY_MESSAGE);
+  }
+}
+
+/** Lanza error si el actor no es ADMIN (para gestión de usuarios). */
+export function assertCanManageUsers(actor: Actor): void {
+  if (!canManageUsers(actor)) {
+    throw new Error("No autorizado: se requiere rol ADMIN para gestionar usuarios");
   }
 }
 

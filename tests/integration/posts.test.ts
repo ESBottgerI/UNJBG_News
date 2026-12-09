@@ -1,21 +1,22 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import {
-  createCategory,
+  assignTopic,
   createPost,
   createSource,
+  createTopic,
   disconnect,
   prisma,
   resetDatabase,
   unique,
 } from "../helpers/db";
 import {
-  getCategoryBySlug,
   getMostRead,
   getPublishedPost,
   getRelated,
+  getTopicBySlug,
   incrementPostViews,
-  listCategories,
   listPublished,
+  listTopics,
   searchPublished,
 } from "@/lib/posts";
 
@@ -71,17 +72,41 @@ describe("posts (capa de datos publica)", () => {
       expect(page1.total).toBe(5);
     });
 
-    it("filtra por slug de categoria", async () => {
-      const local = await createCategory({ name: "Local", slug: "local" });
-      const otros = await createCategory({ name: "Otros", slug: "otros" });
-      await createPost({ title: "Local 1", categoryId: local.id });
-      await createPost({ title: "Local 2", categoryId: local.id });
-      await createPost({ title: "Otros 1", categoryId: otros.id });
+    it("filtra por slug de tema", async () => {
+      const deportes = await createTopic({
+        name: unique("Deportes"),
+        slug: unique("deportes"),
+      });
+      const otros = await createTopic({
+        name: unique("Otros"),
+        slug: unique("otros"),
+      });
+      const a = await createPost({ title: "Deportes 1" });
+      const b = await createPost({ title: "Deportes 2" });
+      await createPost({ title: "Otros 1" });
+      await assignTopic(a.id, deportes.id);
+      await assignTopic(b.id, deportes.id);
+      await assignTopic((await createPost({ title: "Otros 2" })).id, otros.id);
 
-      const result = await listPublished({ categorySlug: "local" });
+      const result = await listPublished({ topicSlug: deportes.slug });
 
       expect(result.total).toBe(2);
-      expect(result.posts.every((p) => p.category?.slug === "local")).toBe(true);
+      expect(
+        result.posts.every((p) =>
+          p.topics.some((t) => t.topic.slug === deportes.slug)
+        )
+      ).toBe(true);
+    });
+
+    it("excluye el archivo de Varios de los feeds", async () => {
+      await createPost({ title: "Archivada", archived: true });
+      await createPost({ title: "Normal" });
+
+      expect((await listPublished()).posts.map((p) => p.title)).toEqual([
+        "Normal",
+      ]);
+      const archived = await listPublished({ archived: true });
+      expect(archived.posts.map((p) => p.title)).toEqual(["Archivada"]);
     });
 
     it("normaliza paginas invalidas a la primera", async () => {
@@ -100,20 +125,31 @@ describe("posts (capa de datos publica)", () => {
   });
 
   describe("getPublishedPost", () => {
-    it("devuelve la noticia publicada con categoria y fuente", async () => {
-      const category = await createCategory();
+    it("devuelve la noticia publicada con temas y fuente", async () => {
+      const topic = await createTopic();
       const source = await createSource();
       const post = await createPost({
         title: "Publicada",
-        categoryId: category.id,
         sourceId: source.id,
       });
+      await assignTopic(post.id, topic.id);
 
       const found = await getPublishedPost(post.id);
 
       expect(found?.id).toBe(post.id);
-      expect(found?.category?.id).toBe(category.id);
+      expect(found?.topics.map((t) => t.topic.id)).toContain(topic.id);
       expect(found?.source?.id).toBe(source.id);
+    });
+
+    it("sirve el detalle archivado (200) para la ficha", async () => {
+      const archived = await createPost({
+        title: "Archivada",
+        archived: true,
+      });
+      await expect(getPublishedPost(archived.id)).resolves.toMatchObject({
+        id: archived.id,
+        archived: true,
+      });
     });
 
     it("no expone borradores ni rechazados", async () => {
@@ -141,14 +177,21 @@ describe("posts (capa de datos publica)", () => {
   });
 
   describe("getRelated", () => {
-    it("devuelve publicadas de la misma categoria excluyendo la actual", async () => {
-      const category = await createCategory();
-      const current = await createPost({ categoryId: category.id });
-      const related = await createPost({ categoryId: category.id });
-      await createPost({ categoryId: category.id, status: "DRAFT" });
+    it("devuelve publicadas de la misma seccion excluyendo la actual", async () => {
+      const section = await prisma.section.create({
+        data: {
+          slug: unique("rel-sec"),
+          name: "Seccion relacionada",
+          kind: "GENERAL",
+        },
+      });
+      const sectionId = section.id;
+      const current = await createPost({ sectionId });
+      const related = await createPost({ sectionId });
+      await createPost({ sectionId, status: "DRAFT" });
       await createPost({ status: "PUBLISHED" });
 
-      const result = await getRelated(category.id, current.id);
+      const result = await getRelated([sectionId], current.id);
 
       expect(result.map((p) => p.id)).toEqual([related.id]);
     });
@@ -170,6 +213,16 @@ describe("posts (capa de datos publica)", () => {
       expect(result.map((p) => p.id)).toEqual([match.id]);
     });
 
+    it("excluye los posts archivados de la busqueda", async () => {
+      await createPost({
+        title: "Universidad archivada",
+        bodyHtml: "<p>Contenido del archivo</p>",
+        archived: true,
+      });
+
+      await expect(searchPublished("archivada")).resolves.toEqual([]);
+    });
+
     it("devuelve vacio con consultas muy cortas o sin coincidencias", async () => {
       await createPost({ title: "Universidad Nacional de Tacna" });
 
@@ -187,17 +240,26 @@ describe("posts (capa de datos publica)", () => {
     });
   });
 
-  describe("categorias y visitas", () => {
-    it("lista categorias ordenadas por nombre y busca por slug", async () => {
-      await createCategory({ name: "Zeta", slug: "zeta" });
-      await createCategory({ name: "Alfa", slug: "alfa" });
+  describe("temas y visitas", () => {
+    it("lista temas activos ordenados y busca por slug", async () => {
+      const zeta = await createTopic({
+        name: unique("Zeta"),
+        slug: unique("zeta"),
+      });
+      const alfa = await createTopic({
+        name: unique("Alfa"),
+        slug: unique("alfa"),
+      });
 
-      const all = await listCategories();
-      expect(all.map((c) => c.name)).toEqual(["Alfa", "Zeta"]);
+      const all = await listTopics();
+      const ids = all.map((t) => t.id);
+      expect(ids).toContain(alfa.id);
+      expect(ids).toContain(zeta.id);
+      expect(ids.indexOf(alfa.id)).toBeLessThan(ids.indexOf(zeta.id));
 
-      const found = await getCategoryBySlug("alfa");
-      expect(found?.name).toBe("Alfa");
-      await expect(getCategoryBySlug("no-existe")).resolves.toBeNull();
+      const found = await getTopicBySlug(alfa.slug);
+      expect(found?.name).toBe(alfa.name);
+      await expect(getTopicBySlug("no-existe")).resolves.toBeNull();
     });
 
     it("incrementa las visitas y no falla con ids inexistentes", async () => {

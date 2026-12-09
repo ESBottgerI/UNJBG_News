@@ -29,7 +29,7 @@ export async function approveRawItem(formData: FormData): Promise<void> {
     title: String(formData.get("title") ?? ""),
     body: String(formData.get("body") ?? ""),
     imageUrl: String(formData.get("imageUrl") ?? ""),
-    categoryId: String(formData.get("categoryId") ?? ""),
+    sectionId: String(formData.get("sectionId") ?? ""),
     authorId: user.id,
   });
 
@@ -70,7 +70,7 @@ export async function setPostStatus(formData: FormData): Promise<void> {
   redirect("/admin/posts");
 }
 
-// ---------- Categorias ----------
+// ---------- Temas (Fase 10) ----------
 
 function toSlug(input: string): string {
   return input
@@ -81,41 +81,46 @@ function toSlug(input: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
-export async function createCategory(formData: FormData): Promise<void> {
-  await requireAdmin();
+function topicFields(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const slug = String(formData.get("slug") ?? "").trim() || toSlug(name);
-  if (!name) throw new Error("El nombre de la categoria es obligatorio");
-
-  await prisma.category.create({ data: { name, slug } });
-
-  revalidatePath("/admin/categories");
-  revalidatePublic();
-  redirect("/admin/categories");
+  if (!name || !slug) throw new Error("Nombre y slug del tema son obligatorios");
+  const description = String(formData.get("description") ?? "").trim() || null;
+  const aliases = String(formData.get("aliases") ?? "")
+    .split(",")
+    .map((a) => a.trim())
+    .filter(Boolean);
+  const sortOrder = Number(formData.get("sortOrder") ?? 0) || 0;
+  return { name, slug, description, aliases, sortOrder };
 }
 
-export async function updateCategory(formData: FormData): Promise<void> {
-  await requireAdmin();
-  const id = String(formData.get("categoryId") ?? "");
-  const name = String(formData.get("name") ?? "").trim();
-  const slug = String(formData.get("slug") ?? "").trim() || toSlug(name);
-  if (!name) throw new Error("El nombre de la categoria es obligatorio");
-
-  await prisma.category.update({ where: { id }, data: { name, slug } });
-
-  revalidatePath("/admin/categories");
-  revalidatePublic();
-  redirect("/admin/categories");
+function revalidateTopics() {
+  revalidatePath("/admin/topics");
+  revalidatePath("/");
+  revalidatePath("/sitemap.xml");
 }
 
-export async function deleteCategory(formData: FormData): Promise<void> {
+export async function createTopic(formData: FormData): Promise<void> {
   await requireAdmin();
-  const id = String(formData.get("categoryId") ?? "");
-  await prisma.category.delete({ where: { id } });
+  await prisma.topic.create({ data: topicFields(formData) });
+  revalidateTopics();
+  redirect("/admin/topics");
+}
 
-  revalidatePath("/admin/categories");
-  revalidatePublic();
-  redirect("/admin/categories");
+export async function updateTopic(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("topicId") ?? "");
+  await prisma.topic.update({ where: { id }, data: topicFields(formData) });
+  revalidateTopics();
+  redirect("/admin/topics");
+}
+
+export async function deleteTopic(formData: FormData): Promise<void> {
+  await requireAdmin();
+  const id = String(formData.get("topicId") ?? "");
+  await prisma.topic.delete({ where: { id } });
+  revalidateTopics();
+  redirect("/admin/topics");
 }
 
 // ---------- Fuentes ----------
@@ -148,6 +153,7 @@ export async function createSource(formData: FormData): Promise<void> {
     ? Number(pollMinutesRaw)
     : null;
   const config = parseConfig(String(formData.get("config") ?? ""));
+  const defaultSectionId = String(formData.get("defaultSectionId") ?? "").trim() || null;
 
   await prisma.source.create({
     data: {
@@ -157,6 +163,7 @@ export async function createSource(formData: FormData): Promise<void> {
       config: config ?? Prisma.JsonNull,
       autopublish,
       pollIntervalMinutes,
+      defaultSectionId,
     },
   });
 
@@ -180,10 +187,11 @@ export async function updateSource(formData: FormData): Promise<void> {
     ? Number(pollMinutesRaw)
     : null;
   const config = parseConfig(String(formData.get("config") ?? ""));
+  const defaultSectionId = String(formData.get("defaultSectionId") ?? "").trim() || null;
 
   await prisma.source.update({
     where: { id },
-    data: { name, url, status, autopublish, pollIntervalMinutes, config: config ?? Prisma.JsonNull },
+    data: { name, url, status, autopublish, pollIntervalMinutes, config: config ?? Prisma.JsonNull, defaultSectionId },
   });
 
   revalidatePath("/admin/sources");

@@ -1,7 +1,7 @@
 import type { Source } from "@prisma/client";
 import type { NewsAdapter } from "./types";
 import { UnjbgAdapter } from "./unjbg";
-import { SitemapWebAdapter } from "./web";
+import { HtmlWebAdapter, SitemapWebAdapter } from "./web";
 import { RssAdapter } from "./rss";
 import { FacebookAdapter } from "./facebook";
 
@@ -20,6 +20,11 @@ export function buildAdapter(source: Source): NewsAdapter {
       if (config.adapter === "unjbg") {
         return new UnjbgAdapter(source);
       }
+      // El builder decide: unjbg -> API institucional, html -> listado con
+      // selectores CSS, cualquier otro -> sitemap + Open Graph/JSON-LD.
+      if (config.adapter === "html") {
+        return new HtmlWebAdapter(source);
+      }
       return new SitemapWebAdapter(source);
     case "FACEBOOK":
       return new FacebookAdapter(source);
@@ -31,6 +36,10 @@ export function buildAdapter(source: Source): NewsAdapter {
       );
   }
 }
+
+// Se reexportan los adaptadores WEB para que el runner y los tests puedan
+// importarlos desde el mismo punto de entrada que la fabrica.
+export { HtmlWebAdapter, SitemapWebAdapter } from "./web";
 
 // Tipos que el runner puede procesar hoy. WEB/RSS sin navegador (Fase 2);
 // FACEBOOK usa Playwright sobre contenido publico (Fase 3). El orden y la

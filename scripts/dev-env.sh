@@ -148,6 +148,10 @@ write_container_env() {
   vars[NODE_ENV]="${CONTAINER_NODE_ENV:-development}"
   vars[PORT]="3000"
   vars[DATABASE_URL]="$(dev_database_url)"
+  # Prisma usa `directUrl` para migraciones. Si no se sobreescribe, hereda el
+  # DIRECT_URL de .env (Supabase) y `prisma migrate deploy` acaba aplicando
+  # migraciones fuera del entorno local. Debe apuntar siempre al mismo Postgres.
+  vars[DIRECT_URL]="$(dev_database_url)"
   vars[ENABLE_ADAPTER_SCHEDULER]="${ENABLE_ADAPTER_SCHEDULER:-false}"
   vars[ENABLE_WHATSAPP_WORKER]="false"
   vars[WA_AUTH_DIR]="/app/.wa-auth"

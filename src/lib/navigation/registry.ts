@@ -36,7 +36,12 @@ export type NavigationNode = {
 export const ADMIN_LOGIN_PATH = "/admin/login";
 
 /** Rutas del panel reservadas al rol ADMIN (el resto basta EDITOR). */
-export const ADMIN_ONLY_PATHS = ["/admin/sources", "/admin/categories"] as const;
+export const ADMIN_ONLY_PATHS = [
+  "/admin/sources",
+  "/admin/sections",
+  "/admin/topics",
+  "/admin/users",
+] as const;
 
 export const NAVIGATION_NODES: readonly NavigationNode[] = [
   {
@@ -47,11 +52,59 @@ export const NAVIGATION_NODES: readonly NavigationNode[] = [
     label: "Portada",
   },
   {
+    id: "public-general",
+    path: "/general",
+    stereotype: "navigation-class",
+    access: "public",
+    label: "General",
+    parentId: "public-home",
+  },
+  {
+    id: "public-varios",
+    path: "/varios",
+    stereotype: "navigation-class",
+    access: "public",
+    label: "Varios",
+    parentId: "public-home",
+  },
+  {
+    id: "public-faculty",
+    path: "/facultad/:facultad",
+    stereotype: "navigation-class",
+    access: "public",
+    label: "Facultad",
+    parentId: "public-general",
+  },
+  {
+    id: "public-school",
+    path: "/facultad/:facultad/:escuela",
+    stereotype: "navigation-class",
+    access: "public",
+    label: "Escuela",
+    parentId: "public-faculty",
+  },
+  {
+    id: "public-school-alias",
+    path: "/escuela/:slug",
+    stereotype: "navigation-class",
+    access: "public",
+    label: "Escuela (alias)",
+    parentId: "public-faculty",
+  },
+  {
     id: "public-section",
     path: "/seccion/:slug",
     stereotype: "navigation-class",
     access: "public",
-    label: "Sección",
+    label: "Sección (redirect)",
+    parentId: "public-home",
+  },
+  {
+    id: "public-topic",
+    path: "/tema/:slug",
+    stereotype: "navigation-class",
+    access: "public",
+    label: "Tema",
     parentId: "public-home",
   },
   {
@@ -110,11 +163,27 @@ export const NAVIGATION_NODES: readonly NavigationNode[] = [
     parentId: "admin-dashboard",
   },
   {
-    id: "admin-categories",
-    path: "/admin/categories",
+    id: "admin-sections",
+    path: "/admin/sections",
     stereotype: "index",
     access: "admin",
-    label: "Categorías",
+    label: "Secciones",
+    parentId: "admin-dashboard",
+  },
+  {
+    id: "admin-topics",
+    path: "/admin/topics",
+    stereotype: "index",
+    access: "admin",
+    label: "Temas",
+    parentId: "admin-dashboard",
+  },
+  {
+    id: "admin-users",
+    path: "/admin/users",
+    stereotype: "index",
+    access: "admin",
+    label: "Usuarios",
     parentId: "admin-dashboard",
   },
   {

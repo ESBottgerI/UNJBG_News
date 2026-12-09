@@ -1,4 +1,5 @@
 import { createHash } from "crypto";
+import { readFileSync } from "node:fs";
 import { PrismaClient, Prisma } from "@prisma/client";
 import type { Source, SourceStatus, SourceType } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
@@ -6,7 +7,7 @@ import { hashPassword } from "../src/lib/auth/password";
 // Datos iniciales:
 // - Registry de fuentes (reales: portal UNJBG + redes de la universidad)
 // - Usuarios del panel admin
-// - Categorias por defecto
+// - Temas por defecto (Fase 10)
 // - raw_items de ejemplo para probar la cola de moderacion
 
 const prisma = new PrismaClient();
@@ -94,13 +95,15 @@ const sourceSeeds: SourceSeed[] = [
   },
 ];
 
-const categorySeeds = [
-  { slug: "local", name: "Local" },
-  { slug: "unjbg", name: "UNJBG" },
-  { slug: "regional", name: "Regional" },
-  { slug: "nacional", name: "Nacional" },
-  { slug: "otros", name: "Otros" },
-];
+// Fase 10: los temas son dato de referencia versionado en data/topics.json.
+const topicSeeds = JSON.parse(readFileSync("data/topics.json", "utf8")) as {
+  slug: string;
+  name: string;
+  description?: string;
+  aliases?: string[];
+  sortOrder?: number;
+  active?: boolean;
+}[];
 
 const userSeeds: {
   email: string;
@@ -147,6 +150,55 @@ const sampleRawItems = [
 async function main() {
   const createdSources = new Map<string, Source>();
 
+  // Fase 9: arbol general/facultad/escuela desde data/sections.json.
+  type SectionSeed = {
+    slug: string;
+    name: string;
+    kind: "GENERAL" | "FACULTAD" | "ESCUELA";
+    parent?: string | null;
+    sortOrder?: number;
+    active?: boolean;
+    aliases?: string[];
+  };
+  const sectionSeeds = JSON.parse(
+    readFileSync("data/sections.json", "utf8"),
+  ) as SectionSeed[];
+  const sectionIds = new Map<string, string>();
+  for (const item of [...sectionSeeds].sort((a, b) => {
+    const depthA = a.parent ? 1 : 0;
+    const depthB = b.parent ? 1 : 0;
+    return depthA - depthB || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+  })) {
+    const parentId = item.parent ? sectionIds.get(item.parent) ?? null : null;
+    if (item.parent && !parentId) {
+      throw new Error(`Padre de seccion no encontrado: ${item.parent}`);
+    }
+    const saved = await prisma.section.upsert({
+      where: { slug: item.slug },
+      update: {
+        name: item.name,
+        kind: item.kind,
+        parentId,
+        aliases: item.aliases ?? [],
+        sortOrder: item.sortOrder ?? 0,
+        active: item.active ?? true,
+      },
+      create: {
+        slug: item.slug,
+        name: item.name,
+        kind: item.kind,
+        parentId,
+        aliases: item.aliases ?? [],
+        sortOrder: item.sortOrder ?? 0,
+        active: item.active ?? true,
+      },
+    });
+    sectionIds.set(item.slug, saved.id);
+  }
+  const generalId = sectionIds.get("general");
+  if (!generalId) throw new Error("La seccion general no existe en data/sections.json");
+  console.log(`Arbol de secciones listo: ${sectionIds.size} nodos`);
+
   for (const source of sourceSeeds) {
     const saved = await prisma.source.upsert({
       where: {
@@ -158,8 +210,9 @@ async function main() {
         autopublish: source.autopublish,
         status: source.status ?? "ACTIVE",
         pollIntervalMinutes: source.pollIntervalMinutes ?? null,
+        defaultSectionId: generalId,
       },
-      create: source,
+      create: { ...source, defaultSectionId: generalId },
     });
     createdSources.set(saved.name, saved);
     console.log(`Fuente listada: ${saved.name} (${saved.type})`);
@@ -180,13 +233,20 @@ async function main() {
     console.log(`Fuentes placeholder eliminadas: ${deleted.count}`);
   }
 
-  for (const category of categorySeeds) {
-    await prisma.category.upsert({
-      where: { slug: category.slug },
+  for (const topic of topicSeeds) {
+    await prisma.topic.upsert({
+      where: { slug: topic.slug },
       update: {},
-      create: category,
+      create: {
+        slug: topic.slug,
+        name: topic.name,
+        description: topic.description ?? null,
+        aliases: topic.aliases ?? [],
+        sortOrder: topic.sortOrder ?? 0,
+        active: topic.active ?? true,
+      },
     });
-    console.log(`Categoria lista: ${category.name}`);
+    console.log(`Tema listo: ${topic.name}`);
   }
 
   for (const userSeed of userSeeds) {

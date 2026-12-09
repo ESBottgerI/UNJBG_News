@@ -128,8 +128,8 @@ export const PRESENTATION_UNITS: readonly PresentationUnit[] = [
   },
   {
     id: "PU-19",
-    name: "Categories Manager",
-    module: "src/app/admin/categories/page.tsx",
+    name: "Topics Manager",
+    module: "src/app/admin/topics/page.tsx",
     kind: "page",
   },
   {

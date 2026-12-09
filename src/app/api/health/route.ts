@@ -33,10 +33,15 @@ export async function GET(request: Request) {
     const schedulerEnabled =
       process.env.ENABLE_ADAPTER_SCHEDULER !== "false";
     const scheduler = getSchedulerState();
+    // Las corridas son a las 6/18, así que el umbral por defecto cubre el
+    // intervalo completo. Tras un reinicio se da una ventana de gracia igual
+    // al umbral para no marcar degraded solo porque aún no llegó la hora.
     const staleAfterMs =
-      envInt("HEALTH_SCHEDULER_STALE_MIN", 5) * 60_000;
+      envInt("HEALTH_SCHEDULER_STALE_MIN", 780) * 60_000;
+    const startedRecently = process.uptime() * 1000 < staleAfterMs;
     const schedulerStale =
       schedulerEnabled &&
+      !startedRecently &&
       (scheduler.lastRunAt === null ||
         Date.now() - scheduler.lastRunAt > staleAfterMs);
 

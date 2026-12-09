@@ -13,7 +13,10 @@ import type { Page } from "playwright";
 // por (sourceId, externalId); externalId sale de data-ft o del permalink.
 
 const DEFAULT_MAX_ITEMS = 25;
-const MAX_SCROLLS = 14;
+const DEFAULT_SCROLLS = 14;
+// Tope de seguridad: un config.scrolls desproporcionado no puede dejar el
+// navegador haciendo scroll indefinidamente.
+const MAX_SCROLLS = 40;
 const SCROLL_WAIT_MS = 900;
 
 // Seleccionadores del muro (UI en espanol; se usa fallback por rol=article).
@@ -23,6 +26,8 @@ type RawPost = {
   hrefs: string[];
   ft: string;
   text: string;
+  // Texto del mensaje cuando Facebook lo expone separado del resto del muro.
+  message: string;
   images: string[];
   dateTitle: string;
 };
@@ -63,7 +68,7 @@ export class FacebookAdapter implements NewsAdapter {
         throw new Error("facebook pidio iniciar sesion (contenido no publico)");
       }
 
-      await this.scrollFeed(page, maxItems);
+      await this.scrollFeed(page, maxItems, this.resolveScrolls());
 
       const rawPosts = await this.collectPosts(page);
       return this.toItems(rawPosts, maxItems);
@@ -114,10 +119,24 @@ export class FacebookAdapter implements NewsAdapter {
     return hasLoginForm;
   }
 
+  // Numero de pasadas por el muro. Se permite configurarlo por fuente para
+  // paginas muy activas, con default 14 y tope MAX_SCROLLS.
+  private resolveScrolls(): number {
+    const configured = this.config.scrolls;
+    if (typeof configured !== "number" || !Number.isFinite(configured)) {
+      return DEFAULT_SCROLLS;
+    }
+    return Math.min(Math.max(Math.floor(configured), 0), MAX_SCROLLS);
+  }
+
   // Hace scroll incremental hasta reunir maxItems publicaciones o agotar
   // intentos. Facebook carga el muro de forma virtualizada.
-  private async scrollFeed(page: Page, maxItems: number): Promise<void> {
-    for (let i = 0; i < MAX_SCROLLS; i++) {
+  private async scrollFeed(
+    page: Page,
+    maxItems: number,
+    scrolls: number
+  ): Promise<void> {
+    for (let i = 0; i < scrolls; i++) {
       const count = await page.locator(ARTICLE_SELECTORS.join(",")).count();
       if (count >= maxItems) return;
       await page.mouse.wheel(0, 2_400);
@@ -131,6 +150,10 @@ export class FacebookAdapter implements NewsAdapter {
       els.map((el) => {
         const article = el as HTMLElement;
         const dateEl = article.querySelector("abbr");
+        const messageEl =
+          article.querySelector('[data-ad-comet-preview="message"]') ??
+          article.querySelector('div[dir="auto"]');
+        const message = (messageEl?.textContent ?? "").replace(/\s+/g, " ").trim();
         return {
           hrefs: Array.from(
             new Set(
@@ -141,6 +164,7 @@ export class FacebookAdapter implements NewsAdapter {
           ),
           ft: article.getAttribute("data-ft") ?? "",
           text: (article.textContent ?? "").replace(/\s+/g, " ").trim(),
+          message,
           images: Array.from(
             new Set(
               Array.from(article.querySelectorAll("img"))
@@ -159,16 +183,17 @@ export class FacebookAdapter implements NewsAdapter {
     const seenIds = new Set<string>();
 
     for (const post of posts) {
+      const body = post.message || post.text;
       const externalId = this.resolveExternalId(post);
       if (!externalId || seenIds.has(externalId)) continue;
-      if (!post.text && post.images.length === 0) continue;
+      if (!body && post.images.length === 0) continue;
       seenIds.add(externalId);
 
-      const title = this.buildTitle(post);
+      const title = this.buildTitle(body);
       items.push({
         externalId,
         title,
-        body: post.text,
+        body,
         images: post.images,
         publishedAt: this.parseDate(post.dateTitle) ?? undefined,
       });
@@ -203,7 +228,7 @@ export class FacebookAdapter implements NewsAdapter {
     }
 
     const hash = createHash("sha1")
-      .update(`${post.text}\n${post.images.join(",")}\n${post.dateTitle}`)
+      .update(`${post.message || post.text}\n${post.images.join(",")}\n${post.dateTitle}`)
       .digest("hex")
       .slice(0, 20);
     return `fb:${hash}`;
@@ -221,8 +246,8 @@ export class FacebookAdapter implements NewsAdapter {
     }
   }
 
-  private buildTitle(post: RawPost): string {
-    const preview = post.text.replace(/\s+/g, " ").trim();
+  private buildTitle(body: string): string {
+    const preview = body.replace(/\s+/g, " ").trim();
     if (!preview) return "Publicación de Facebook";
     return preview.length > 160 ? `${preview.slice(0, 157)}...` : preview;
   }

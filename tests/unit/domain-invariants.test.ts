@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertNoViolations,
-  checkCategoryInvariants,
+  checkTopicInvariants,
   checkPostInvariants,
   checkRawItemInvariants,
   checkSourceInvariants,
@@ -125,13 +125,9 @@ describe("checkPostInvariants", () => {
 });
 
 describe("otras invariantes", () => {
-  it("valida categorias", () => {
-    expect(
-      checkCategoryInvariants({ name: "Local", slug: "local" })
-    ).toEqual([]);
-    expect(
-      checkCategoryInvariants({ name: "", slug: "LOCAL" })
-    ).toHaveLength(2);
+  it("valida temas", () => {
+    expect(checkTopicInvariants({ name: "Salud", slug: "salud" })).toEqual([]);
+    expect(checkTopicInvariants({ name: "", slug: "SALUD" })).toHaveLength(2);
   });
 
   it("valida usuarios", () => {

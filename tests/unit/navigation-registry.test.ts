@@ -22,11 +22,11 @@ describe("isProtectedPath", () => {
 });
 
 describe("isAdminOnlyPath", () => {
-  it("marca fuentes y categorias", () => {
+  it("marca fuentes, secciones y temas", () => {
     expect(isAdminOnlyPath("/admin/sources")).toBe(true);
     expect(isAdminOnlyPath("/admin/sources/abc")).toBe(true);
-    expect(isAdminOnlyPath("/admin/categories")).toBe(true);
-    expect(isAdminOnlyPath("/admin/categories/abc")).toBe(true);
+    expect(isAdminOnlyPath("/admin/topics")).toBe(true);
+    expect(isAdminOnlyPath("/admin/topics/abc")).toBe(true);
   });
 
   it("no marca rutas de moderacion", () => {

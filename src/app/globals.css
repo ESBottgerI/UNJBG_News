@@ -1,99 +1,351 @@
 @import "tailwindcss";
 
+/* Tokens editoriales y de accesibilidad.
+   El navbar usa el mismo celeste de la linea del pie (--ui-secondary).
+   Todos los colores se resuelven por variables para que claro/oscuro,
+   alto contraste y tamano de texto no dependan de clases sueltas. */
 :root {
-  --background: #ffffff;
-  --foreground: #111111;
+  color-scheme: light;
+  --ui-canvas: #ffffff;
+  --ui-surface: #ffffff;
+  --ui-muted: #f6f8fa;
+  --ui-line: #e2e8f0;
+  --ui-ink: #0b132b;
+  --ui-ink-soft: #475569;
+  --ui-brand: #123b66;
+  --ui-secondary: #4b8adc;
+  --ui-accent: #2563eb;
+  --ui-live: #dc2626;
+  --ui-label: #55657c;
+  --ui-header: #f3f4f6;
+  --ui-header-line: #d7dee7;
+  --ui-footer: #0b132b;
+  /* Barra azul institucional con letras blancas; el celeste del pie queda
+     como borde superior y acento, no como fondo (contraste AA del texto). */
+  --ui-navbar: #123b66;
+  --ui-navbar-ink: #ffffff;
+  --ui-navbar-line: #4b8adc;
+  --ui-navbar-hover: rgb(255 255 255 / 0.12);
+  --ui-navbar-hover-strong: rgb(255 255 255 / 0.22);
+  --ui-font-scale: 1;
+  --header-offset: 6.5rem;
+  --ui-radius: 1rem;
+  --ui-radius-sm: 0.5rem;
+  --ui-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px rgb(15 23 42 / 0.04);
+  --ui-shadow-hover: 0 2px 4px rgb(15 23 42 / 0.06), 0 12px 32px rgb(15 23 42 / 0.08);
+  --ui-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* Gris-azul muy oscuro, casi negro: miopia y lectura nocturna sin el
+     azul saturado que fatigaba el contraste del texto. */
+  --ui-canvas: #070a0f;
+  --ui-surface: #0d1117;
+  --ui-muted: #131922;
+  --ui-line: #2a3442;
+  --ui-ink: #f3f6fb;
+  --ui-ink-soft: #bdc8d6;
+  --ui-brand: #6aa5ee;
+  --ui-secondary: #6aa5ee;
+  --ui-accent: #93b8ff;
+  --ui-live: #f87171;
+  --ui-label: #94a3b8;
+  --ui-header: #0b1018;
+  --ui-header-line: #232c38;
+  --ui-footer: #05070b;
+  --ui-navbar: #0a2540;
+  --ui-navbar-ink: #ffffff;
+  --ui-navbar-line: #6aa5ee;
+  --ui-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px rgb(0 0 0 / 0.45);
+  --ui-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.6), 0 12px 32px rgb(0 0 0 / 0.55);
+}
+
+:root[data-contrast="high"] {
+  --ui-line: #64748b;
+  --ui-ink-soft: #1e293b;
+  --ui-label: #334155;
+  --ui-navbar-line: rgb(11 19 43 / 0.45);
+}
+
+:root[data-theme="dark"][data-contrast="high"] {
+  --ui-line: #94a3b8;
+  --ui-ink-soft: #f1f5f9;
+  --ui-label: #e2e8f0;
+}
+
+:root[data-text-scale="large"] {
+  --ui-font-scale: 1.125;
+}
+
+:root[data-motion="reduced"] {
+  scroll-behavior: auto;
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--ui-canvas);
+  --color-canvas: var(--ui-canvas);
+  --color-foreground: var(--ui-ink);
+  --color-surface: var(--ui-surface);
+  --color-muted: var(--ui-muted);
+  --color-line: var(--ui-line);
+  --color-ink: var(--ui-ink);
+  --color-ink-soft: var(--ui-ink-soft);
+  --color-brand: var(--ui-brand);
+  --color-secondary: var(--ui-secondary);
+  --color-accent: var(--ui-accent);
+  --color-live: var(--ui-live);
+  --color-label: var(--ui-label);
+  --font-sans: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-card: var(--ui-radius);
+  --radius-control: var(--ui-radius-sm);
+  --shadow-card: var(--ui-shadow);
+  --shadow-lift: var(--ui-shadow-hover);
+  --ease-ui: var(--ui-ease);
+}
+
+html {
+  font-size: calc(16px * var(--ui-font-scale));
+  scroll-behavior: smooth;
+  /* El header es sticky: sin este padding los anclas (#ultimas, breadcrumbs)
+     quedan debajo de la barra al navegar. */
+  scroll-padding-top: var(--header-offset);
+}
+
+main [id] {
+  scroll-margin-top: calc(var(--header-offset) + 0.5rem);
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --header-offset: 7rem;
+  }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ui-canvas);
+  color: var(--ui-ink);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
+
+/* La cabecera es clara: el foco azul contrasta mejor que el blanco.
+   El pie sigue siendo oscuro, asi que ahi se refuerza con blanco (WCAG 2.4.7). */
+.site-header :focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(75 138 220 / 0.18);
+}
+
+.site-nav :focus-visible:not(input) {
+  outline: 2px solid var(--ui-navbar-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.45);
+}
+
+.site-footer :focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px rgb(75 138 220 / 0.9);
+}
+
+::selection {
+  background: rgb(75 138 220 / 0.22);
+}
+
+/* Superficies y controles reutilizados en publico y admin. */
+.surface-card {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow);
+}
+
+.surface-card--hover {
+  transition:
+    transform 220ms var(--ui-ease),
+    box-shadow 220ms var(--ui-ease),
+    border-color 220ms var(--ui-ease);
+}
+
+.surface-card--hover:hover {
+  transform: translateY(-2px);
+  border-color: rgb(75 138 220 / 0.55);
+  box-shadow: var(--ui-shadow-hover);
+}
+
+.control {
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+  transition: border-color 200ms var(--ui-ease), box-shadow 200ms var(--ui-ease);
+}
+
+.control:focus {
+  border-color: var(--ui-secondary);
+  box-shadow: 0 0 0 3px rgb(75 138 220 / 0.18);
+  outline: none;
+}
+
+.control-button {
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-brand);
+  color: var(--ui-canvas);
+  font-weight: 600;
+  transition: background-color 200ms var(--ui-ease), transform 200ms var(--ui-ease);
+}
+
+.control-button:hover {
+  background: var(--ui-accent);
+}
+
+.control-button:active {
+  transform: translateY(1px);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-brand);
+  padding: 0.5rem 0.875rem;
+  color: var(--ui-canvas);
+  font-size: 0.875rem;
+  transition: top 180ms var(--ui-ease);
+}
+
+.skip-link:focus {
+  top: 0.5rem;
 }
 
 /* Contenido del articulo (HTML sanitizado del pipeline, Fase 5).
    Tailwind preflight resetea margenes/listas, asi que se restauran aca. */
 .article-body {
-  font-size: 15px;
-  line-height: 1.7;
-  color: #222;
+  max-width: 760px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--ui-ink);
   word-wrap: break-word;
   overflow-wrap: anywhere;
 }
 
 .article-body p {
-  margin: 0 0 1em;
+  margin: 0 0 1.35em;
+}
+
+/* Noticias de Facebook: metadatos y cuerpo separados dentro del articulo. */
+.article-body .fb-meta {
+  margin-bottom: 1em;
+  border-left: 3px solid var(--ui-secondary);
+  padding-left: 0.9em;
+  color: var(--ui-ink-soft);
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.article-body .fb-body {
+  margin-bottom: 1.35em;
+  white-space: pre-line;
+}
+
+.article-body .fb-footer {
+  margin-top: -0.4em;
+  color: var(--ui-label);
+  font-size: 0.8em;
 }
 
 .article-body h1,
 .article-body h2,
 .article-body h3,
 .article-body h4 {
-  margin: 1.2em 0 0.5em;
+  margin: 1.6em 0 0.6em;
   font-weight: 700;
+  letter-spacing: -0.015em;
   line-height: 1.25;
+  color: var(--ui-ink);
 }
 
 .article-body h1 {
-  font-size: 1.6em;
+  font-size: 1.75em;
 }
+
 .article-body h2 {
-  font-size: 1.4em;
+  font-size: 1.45em;
 }
+
 .article-body h3 {
   font-size: 1.2em;
 }
 
 .article-body a {
-  color: #0b3d91;
+  color: var(--ui-accent);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .article-body img {
   max-width: 100%;
   height: auto;
-  margin: 1em 0;
-  border: 1px solid #e5e5e5;
+  margin: 1.5em 0;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--ui-radius-sm);
 }
 
 .article-body ul,
 .article-body ol {
-  margin: 0 0 1em 1.5em;
+  margin: 0 0 1.35em 1.5em;
 }
+
 .article-body ul {
   list-style: disc;
 }
+
 .article-body ol {
   list-style: decimal;
 }
+
 .article-body li {
-  margin: 0.25em 0;
+  margin: 0.35em 0;
 }
 
 .article-body blockquote {
-  margin: 1em 0;
-  padding: 0.5em 1em;
-  border-left: 4px solid #ccc;
-  background: #f7f7f7;
-  color: #555;
+  margin: 1.5em 0;
+  padding: 0.75em 1.25em;
+  border-left: 3px solid var(--ui-accent);
+  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+  background: var(--ui-muted);
+  color: var(--ui-ink-soft);
 }
 
 .article-body table {
   border-collapse: collapse;
   width: 100%;
-  margin: 1em 0;
+  margin: 1.5em 0;
+  font-size: 0.95em;
 }
+
 .article-body th,
 .article-body td {
-  border: 1px solid #ccc;
-  padding: 4px 8px;
+  border: 1px solid var(--ui-line);
+  padding: 0.5em 0.75em;
   text-align: left;
 }
 
@@ -102,69 +354,74 @@ body {
   max-width: 100%;
 }
 
-/* Contenedor del sitio publico: ocupa todo el ancho disponible con un margen
-   proporcional al viewport. El tope de 1800px solo actua en monitores
-   ultrawide; en uno de 1920 el margen real es minimo. Lo usan el encabezado,
-   el pie y el contenido, para que queden siempre alineados entre si. */
+/* Contenedor del sitio publico: alineado entre cabecera, contenido y pie. */
 .site-shell {
   width: 100%;
-  max-width: 1800px;
+  max-width: 1440px;
   margin-inline: auto;
-  padding-inline: clamp(16px, 2vw, 48px);
+  padding-inline: clamp(16px, 3vw, 48px);
 }
 
-/* Grilla del contenido publico. Una sola columna en pantallas chicas; a partir
-   de 1024px aparecen los laterales con anchos en clamp() (se adaptan al ancho
-   en vez de quedar fijos) y el centro flexible. Los anuncios conservan su
-   tamano estandar (160x600 y 300x250). */
+/* Grilla de paginas interiores: navegacion lateral, lectura y "lo mas leido". */
 .pub-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
-  padding-block: 1rem;
+  gap: clamp(1rem, 2vw, 2rem);
+  padding-block: clamp(1.25rem, 2.5vw, 2.5rem);
 }
 
-/* Rejilla del listado de noticias. En pantallas anchas pasa a dos columnas
-   para que el titular no quede en una linea larguisima. */
 .feed-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: clamp(0.875rem, 1.5vw, 1.25rem);
   align-content: start;
 }
 
-@media (min-width: 1024px) {
-  .pub-grid {
-    grid-template-columns:
-      clamp(170px, 12vw, 240px)
-      minmax(0, 1fr)
-      clamp(306px, 21vw, 380px);
-    gap: clamp(16px, 1.5vw, 36px);
-  }
-
-  /* Variante sin la columna izquierda (pagina de busqueda). */
-  .pub-grid--no-left {
-    grid-template-columns: minmax(0, 1fr) clamp(306px, 21vw, 380px);
-  }
-}
-
-@media (min-width: 1280px) {
+@media (min-width: 768px) {
   .feed-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* La nota principal ocupa las dos columnas de la rejilla. */
   .feed-grid > .feed-lead {
     grid-column: 1 / -1;
   }
+}
 
-  /* Ficha de noticia: el centro se limita a una medida de lectura comoda y el
-     espacio sobrante se reparte entre las columnas, no en los bordes. */
+/* El riel izquierdo de secciones aparece desde lg (1024px). Antes quedaba
+   oculto hasta 1280px y las paginas de General/Temas se veian vacias. */
+@media (min-width: 1024px) {
+  .pub-grid {
+    grid-template-columns: clamp(180px, 14vw, 220px) minmax(0, 1fr) clamp(280px, 24vw, 340px);
+    justify-content: space-between;
+  }
+
+  .pub-grid > .pub-rail-left {
+    display: block;
+  }
+
+  .pub-grid--no-left {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 24vw, 340px);
+  }
+
   .pub-grid--article {
     grid-template-columns:
-      clamp(170px, 12vw, 240px)
-      minmax(0, 48rem)
-      clamp(306px, 21vw, 380px);
-    justify-content: space-between;
+      clamp(180px, 14vw, 220px)
+      minmax(0, 52rem)
+      clamp(280px, 24vw, 340px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }

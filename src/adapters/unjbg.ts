@@ -1,6 +1,8 @@
 import type { Source } from "@prisma/client";
 import type { FetchedItem, NewsAdapter } from "./types";
 import { fetchJson } from "./utils/http";
+import { parseSourceDate } from "@/lib/media/image-url";
+import { resolveIngestSince } from "@/lib/adaptation/ingest-window";
 
 // Adaptador del portal institucional de la UNJBG (https://unjbg.edu.pe).
 //
@@ -42,7 +44,13 @@ type UnjbgDetail = {
   description: string;
 };
 
-const MAX_ITEMS = 12;
+// Backfill desde el 1 de septiembre: 12 noticias por pagina y ~15 paginas
+// hasta la fecha de corte. El limite evita recorrer el archivo completo
+// (miles de paginas) si una fuente no tiene fecha y no se detecta el corte.
+// Se pide una pagina mas de lo necesario porque la ultima puede incluir
+// items anteriores al corte que el runner descarta.
+const MAX_ITEMS = 400;
+const MAX_PAGES = 25;
 
 export class UnjbgAdapter implements NewsAdapter {
   readonly source: Source;
@@ -68,11 +76,32 @@ export class UnjbgAdapter implements NewsAdapter {
   }
 
   async fetchItems(): Promise<FetchedItem[]> {
-    const listUrl = `${this.base}/pagina/section/${this.sectionId}/0`;
-    const section = await fetchJson<UnjbgSection>(listUrl);
+    const since = resolveIngestSince(this.source);
+    const releases: UnjbgRelease[] = [];
+    let maxPages = MAX_PAGES;
+
+    for (let page = 0; page < maxPages; page++) {
+      const listUrl = `${this.base}/pagina/section/${this.sectionId}/${page}`;
+      const section = await fetchJson<UnjbgSection>(listUrl);
+      if (page === 0 && section.releasesPages) {
+        maxPages = Math.min(maxPages, section.releasesPages);
+      }
+
+      let reachedCutoff = false;
+      for (const release of section.releases) {
+        const publishedAt = parseSourceDate(release.date);
+        if (since && publishedAt && publishedAt.getTime() < since.getTime()) {
+          reachedCutoff = true;
+          break;
+        }
+        releases.push(release);
+        if (releases.length >= MAX_ITEMS) break;
+      }
+      if (reachedCutoff || releases.length >= MAX_ITEMS) break;
+    }
 
     const items: FetchedItem[] = [];
-    for (const release of section.releases.slice(0, MAX_ITEMS)) {
+    for (const release of releases) {
       items.push(await this.buildItem(release));
     }
     return items;

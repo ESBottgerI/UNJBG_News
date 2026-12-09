@@ -17,6 +17,7 @@ export function makeSource(overrides: Partial<Source> = {}): Source {
     lastSuccessAt: null,
     lastDurationMs: null,
     consecutiveFailures: 0,
+    defaultSectionId: null,
     createdAt: now,
     updatedAt: now,
   };

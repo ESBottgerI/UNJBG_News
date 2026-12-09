@@ -1,10 +1,11 @@
+import { readFileSync } from "node:fs";
 import { PrismaClient, Prisma } from "@prisma/client";
 import type { SourceStatus, SourceType } from "@prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
 
 // Seed de PRODUCCION.
 //
-// Crea las categorias, las fuentes iniciales y el usuario administrador. No
+// Crea los temas (Fase 10), las fuentes iniciales y el usuario administrador. No
 // crea raw_items de ejemplo ni usuarios con credenciales fijas.
 //
 // Requiere en el entorno:
@@ -91,13 +92,15 @@ const sourceSeeds: SourceSeed[] = [
   },
 ];
 
-const categorySeeds = [
-  { slug: "local", name: "Local" },
-  { slug: "unjbg", name: "UNJBG" },
-  { slug: "regional", name: "Regional" },
-  { slug: "nacional", name: "Nacional" },
-  { slug: "otros", name: "Otros" },
-];
+// Fase 10: mismo conjunto de temas que la migracion y el seed de desarrollo.
+const topicSeeds = JSON.parse(readFileSync("data/topics.json", "utf8")) as {
+  slug: string;
+  name: string;
+  description?: string;
+  aliases?: string[];
+  sortOrder?: number;
+  active?: boolean;
+}[];
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -118,13 +121,69 @@ async function main() {
 
   const facebookAutopublish = process.env.SEED_FACEBOOK_AUTOPUBLISH === "true";
 
-  for (const category of categorySeeds) {
-    await prisma.category.upsert({
-      where: { slug: category.slug },
-      update: {},
-      create: category,
+  // Fase 9: el arbol de secciones se siembra antes que las fuentes.
+  type SectionSeed = {
+    slug: string;
+    name: string;
+    kind: "GENERAL" | "FACULTAD" | "ESCUELA";
+    parent?: string | null;
+    sortOrder?: number;
+    active?: boolean;
+    aliases?: string[];
+  };
+  const sectionSeeds = JSON.parse(
+    readFileSync("data/sections.json", "utf8"),
+  ) as SectionSeed[];
+  const sectionIds = new Map<string, string>();
+  for (const item of [...sectionSeeds].sort((a, b) => {
+    const depthA = a.parent ? 1 : 0;
+    const depthB = b.parent ? 1 : 0;
+    return depthA - depthB || (a.sortOrder ?? 0) - (b.sortOrder ?? 0);
+  })) {
+    const parentId = item.parent ? sectionIds.get(item.parent) ?? null : null;
+    if (item.parent && !parentId) {
+      throw new Error(`Padre de seccion no encontrado: ${item.parent}`);
+    }
+    const saved = await prisma.section.upsert({
+      where: { slug: item.slug },
+      update: {
+        name: item.name,
+        kind: item.kind,
+        parentId,
+        aliases: item.aliases ?? [],
+        sortOrder: item.sortOrder ?? 0,
+        active: item.active ?? true,
+      },
+      create: {
+        slug: item.slug,
+        name: item.name,
+        kind: item.kind,
+        parentId,
+        aliases: item.aliases ?? [],
+        sortOrder: item.sortOrder ?? 0,
+        active: item.active ?? true,
+      },
     });
-    console.log(`Categoria lista: ${category.name}`);
+    sectionIds.set(item.slug, saved.id);
+  }
+  const generalId = sectionIds.get("general");
+  if (!generalId) throw new Error("La seccion general no existe en data/sections.json");
+  console.log(`Arbol de secciones listo: ${sectionIds.size} nodos`);
+
+  for (const topic of topicSeeds) {
+    await prisma.topic.upsert({
+      where: { slug: topic.slug },
+      update: {},
+      create: {
+        slug: topic.slug,
+        name: topic.name,
+        description: topic.description ?? null,
+        aliases: topic.aliases ?? [],
+        sortOrder: topic.sortOrder ?? 0,
+        active: topic.active ?? true,
+      },
+    });
+    console.log(`Tema listo: ${topic.name}`);
   }
 
   for (const source of sourceSeeds) {
@@ -141,6 +200,7 @@ async function main() {
         autopublish,
         status: source.status ?? "ACTIVE",
         pollIntervalMinutes: source.pollIntervalMinutes ?? null,
+        defaultSectionId: generalId,
       },
       create: {
         name: source.name,
@@ -150,6 +210,7 @@ async function main() {
         autopublish,
         status: source.status ?? "ACTIVE",
         pollIntervalMinutes: source.pollIntervalMinutes ?? null,
+        defaultSectionId: generalId,
       },
     });
     console.log(`Fuente lista: ${source.name} (${source.type})`);

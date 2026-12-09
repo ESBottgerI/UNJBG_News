@@ -9,6 +9,8 @@ import {
   assertPostTransition,
   assertRawItemTransition,
 } from "@/lib/domain/state-machines";
+import { classifySection } from "@/lib/pipeline/classify";
+import { classifyTopics } from "@/lib/topics/classify";
 
 // @uwe UC-03 / UC-04 / UC-05 / UC-07 — Servicio de moderación.
 //
@@ -22,7 +24,8 @@ export type ApproveRawItemInput = {
   title: string;
   body: string;
   imageUrl?: string | null;
-  categoryId?: string | null;
+  /** Seccion elegida por el editor; si viene vacia se usa la sugerida. */
+  sectionId?: string | null;
   authorId: string;
 };
 
@@ -65,7 +68,12 @@ export async function approveRawItem(
 
   const bodyHtml = sanitizeBody(input.body.trim());
   const imageUrl = input.imageUrl?.trim() || null;
-  const categoryId = input.categoryId?.trim() || null;
+  const bodyText = bodyHtml.replace(/<[^>]*>/g, " ");
+  const [suggested, topicAssignments] = await Promise.all([
+    classifySection({ title, body: bodyText, source: rawItem.source }),
+    classifyTopics({ title, body: bodyText }),
+  ]);
+  const sectionId = input.sectionId?.trim() || suggested?.sectionId || null;
   const status = resolvePublicationStatus(rawItem.source.autopublish);
   const now = new Date();
 
@@ -76,7 +84,17 @@ export async function approveRawItem(
       title,
       bodyHtml,
       imageUrl,
-      categoryId,
+      topics: {
+        create: topicAssignments.map((item) => ({
+          topicId: item.topicId,
+          method: item.method,
+          confidence: item.confidence,
+          assignedBy: input.authorId,
+        })),
+      },
+      sectionId,
+      sectionMethod: input.sectionId?.trim() ? "MANUAL" : suggested?.method ?? null,
+      sectionConfidence: input.sectionId?.trim() ? 1 : suggested?.confidence ?? null,
       status,
       authorId: input.authorId,
       publishedAt: publishedAtFor(status, now),

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCategory, createRawItem, createSource, createUser, disconnect, prisma, resetDatabase } from "../helpers/db";
+import { createRawItem, createSource, createUser, disconnect, prisma, resetDatabase } from "../helpers/db";
 
 const cookieState = vi.hoisted(() => ({
   token: undefined as string | undefined,
@@ -82,15 +82,12 @@ describe("approveRawItem", () => {
   it("crea un borrador cuando la fuente no autopublica", async () => {
     const source = await createSource({ autopublish: false });
     const raw = await createRawItem(source.id, { status: "NEW" });
-    const category = await createCategory();
-
     await expect(
       approveRawItem(
         form({
           rawItemId: raw.id,
           title: "  Titular  ",
           body: "<p>Cuerpo</p>",
-          categoryId: category.id,
           imageUrl: "/media/foto.jpg",
         })
       )
@@ -102,7 +99,6 @@ describe("approveRawItem", () => {
     expect(post).toMatchObject({
       title: "Titular",
       status: "DRAFT",
-      categoryId: category.id,
       imageUrl: "/media/foto.jpg",
     });
     expect(post.publishedAt).toBeNull();

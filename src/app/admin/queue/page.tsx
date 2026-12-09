@@ -3,6 +3,11 @@ import type { IngestStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
+import { Icon } from "@/components/ui/Icon";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
+import { AdminBadge, type AdminBadgeTone } from "@/components/admin/AdminBadge";
+import { AdminEmptyState } from "@/components/admin/AdminEmptyState";
+import { FilterPills } from "@/components/admin/FilterPills";
 
 const FILTERS: { value: string; label: string }[] = [
   { value: "NEW", label: "Por revisar" },
@@ -14,6 +19,12 @@ const STATUS_LABELS: Record<IngestStatus, string> = {
   NEW: "Nuevo",
   PROCESSED: "Procesado",
   DISCARDED: "Descartado",
+};
+
+const STATUS_TONES: Record<IngestStatus, AdminBadgeTone> = {
+  NEW: "blue",
+  PROCESSED: "green",
+  DISCARDED: "neutral",
 };
 
 export default async function AdminQueuePage({
@@ -34,77 +45,75 @@ export default async function AdminQueuePage({
   });
 
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <h1 className="text-2xl font-bold text-zinc-900">Cola de revision</h1>
-        <p className="text-sm text-zinc-500">
-          Contenido crudo que llega de las fuentes (adaptadores de Fase 2+).
-        </p>
-      </header>
+    <div data-page="queue" className="flex flex-col gap-6">
+      <AdminPageHeader
+        kicker="Moderación"
+        title="Cola de revisión"
+        description="Contenido crudo que llega de las fuentes (adaptadores de Fase 2+)."
+        action={{ href: "/admin/sources", label: "Ver fuentes" }}
+      />
 
-      <div className="flex gap-2">
-        {FILTERS.map((f) => (
-          <Link
-            key={f.value}
-            href={`/admin/queue?status=${f.value}`}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              filter === f.value
-                ? "bg-zinc-900 text-white"
-                : "border border-zinc-300 bg-white text-zinc-600 hover:bg-zinc-50"
-            }`}
-          >
-            {f.label}
-          </Link>
-        ))}
-      </div>
+      <FilterPills
+        label="Filtrar por estado"
+        items={FILTERS.map((f) => ({
+          href: `/admin/queue?status=${f.value}`,
+          label: f.label,
+          active: filter === f.value,
+          count: filter === f.value ? items.length : undefined,
+        }))}
+      />
 
-      <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white">
-        <table className="w-full text-sm">
-          <thead className="bg-zinc-50 text-left text-xs text-zinc-500">
-            <tr>
-              <th className="px-4 py-2 font-medium">Titulo</th>
-              <th className="px-4 py-2 font-medium">Fuente</th>
-              <th className="px-4 py-2 font-medium">Estado</th>
-              <th className="px-4 py-2 font-medium">Llego</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-zinc-100">
-            {items.map((item) => (
-              <tr key={item.id} className="hover:bg-zinc-50">
-                <td className="px-4 py-2">
-                  <Link
-                    href={`/admin/queue/${item.id}`}
-                    className="font-medium text-zinc-800 hover:underline"
-                  >
-                    {item.title ?? "(sin titulo)"}
-                  </Link>
-                </td>
-                <td className="px-4 py-2 text-zinc-600">{item.source.name}</td>
-                <td className="px-4 py-2">
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs ${
-                      item.status === "NEW"
-                        ? "bg-blue-50 text-blue-700"
-                        : item.status === "PROCESSED"
-                          ? "bg-green-50 text-green-700"
-                          : "bg-zinc-100 text-zinc-500"
-                    }`}
-                  >
-                    {STATUS_LABELS[item.status]}
-                  </span>
-                </td>
-                <td className="px-4 py-2 text-zinc-500">{formatDate(item.seenAt)}</td>
-              </tr>
-            ))}
-            {items.length === 0 ? (
+      <section className="surface-card overflow-hidden">
+        <div className="max-h-[70vh] overflow-auto">
+          <table className="w-full min-w-[720px] text-left text-sm">
+            <thead className="sticky top-0 z-10 border-b border-line bg-muted text-xs uppercase tracking-wide text-label">
               <tr>
-                <td colSpan={4} className="px-4 py-8 text-center text-zinc-400">
-                  No hay items con ese estado.
-                </td>
+                <th className="px-4 py-3 font-semibold">Titulo</th>
+                <th className="px-4 py-3 font-semibold">Fuente</th>
+                <th className="px-4 py-3 font-semibold">Estado</th>
+                <th className="px-4 py-3 font-semibold">Llego</th>
               </tr>
-            ) : null}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {items.map((item) => (
+                <tr key={item.id} className="transition-colors hover:bg-muted/60">
+                  <td className="max-w-[420px] px-4 py-3">
+                    <div className="flex items-start gap-2.5">
+                      <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-control bg-muted text-label">
+                        <Icon name="news" className="size-3.5" />
+                      </span>
+                      <Link
+                        href={`/admin/queue/${item.id}`}
+                        className="font-medium text-ink transition ease-ui hover:text-accent"
+                      >
+                        {item.title ?? "(sin titulo)"}
+                      </Link>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-ink-soft">{item.source.name}</td>
+                  <td className="px-4 py-3">
+                    <AdminBadge tone={STATUS_TONES[item.status]}>
+                      {STATUS_LABELS[item.status]}
+                    </AdminBadge>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-ink-soft">
+                    {formatDate(item.seenAt)}
+                  </td>
+                </tr>
+              ))}
+              {items.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>
+                    <AdminEmptyState
+                      title="No hay items con ese estado"
+                      message="Prueba otro filtro o espera a que llegue contenido nuevo."
+                    />
+                  </td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
       </section>
     </div>
   );

@@ -49,9 +49,7 @@ describe("canAccessAdminPath", () => {
 
   it("un ADMIN entra a todo", () => {
     expect(canAccessAdminPath({ role: "ADMIN" }, "/admin/sources")).toBe(true);
-    expect(canAccessAdminPath({ role: "ADMIN" }, "/admin/categories")).toBe(
-      true
-    );
+    expect(canAccessAdminPath({ role: "ADMIN" }, "/admin/topics")).toBe(true);
   });
 
   it("sin sesion no entra a nada", () => {

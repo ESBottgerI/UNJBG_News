@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { login, type LoginState } from "@/app/actions/auth";
+import { Icon } from "@/components/ui/Icon";
 
 const initialState: LoginState = {};
 
@@ -9,14 +10,17 @@ export function LoginForm() {
   const [state, formAction, pending] = useActionState(login, initialState);
 
   return (
-    <form action={formAction} className="flex flex-col gap-3">
+    <form action={formAction} className="flex flex-col gap-4">
       {state.error ? (
-        <p className="rounded bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p
+          role="alert"
+          className="rounded-control border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {state.error}
         </p>
       ) : null}
 
-      <label className="flex flex-col gap-1 text-sm text-zinc-700">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">
         Email
         <input
           name="email"
@@ -24,27 +28,28 @@ export function LoginForm() {
           required
           autoComplete="email"
           placeholder="editor@unjbg.local"
-          className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
+          className="control px-3 py-2.5 text-sm font-normal text-ink"
         />
       </label>
 
-      <label className="flex flex-col gap-1 text-sm text-zinc-700">
+      <label className="flex flex-col gap-1.5 text-sm font-medium text-ink-soft">
         Contrasena
         <input
           name="password"
           type="password"
           required
           autoComplete="current-password"
-          className="rounded border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-zinc-500"
+          className="control px-3 py-2.5 text-sm font-normal text-ink"
         />
       </label>
 
       <button
         type="submit"
         disabled={pending}
-        className="mt-2 rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
+        className="control-button mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Entrando..." : "Entrar"}
+        {!pending ? <Icon name="arrow-right" className="size-4" /> : null}
       </button>
     </form>
   );

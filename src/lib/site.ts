@@ -9,4 +9,4 @@ export const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replac
 export const SITE_NAME = "NCA UNJBG";
 export const SITE_FULL_NAME = "News Center Access UNJBG";
 export const SITE_DESCRIPTION =
-  "Noticias de Tacna y la region, compiladas automaticamente de WhatsApp, Facebook y sitios web.";
+  "Noticias de la Universidad Nacional Jorge Basadre Grohmann, compiladas automaticamente de fuentes publicas institucionales.";

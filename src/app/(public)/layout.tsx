@@ -1,4 +1,5 @@
-import { listCategories } from "@/lib/posts";
+import { getSectionTree } from "@/lib/sections/repository";
+import { listActiveTopics } from "@/lib/topics/repository";
 import { SiteHeader } from "@/components/public/SiteHeader";
 import { SiteFooter } from "@/components/public/SiteFooter";
 
@@ -11,13 +12,18 @@ export default async function PublicLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const categories = await listCategories();
+  const [sections, topics] = await Promise.all([
+    getSectionTree(),
+    listActiveTopics(),
+  ]);
 
   return (
-    <div className="min-h-screen bg-white text-[#111]">
-      <SiteHeader categories={categories} />
-      <main className="site-shell">{children}</main>
-      <SiteFooter categories={categories} />
+    <div className="flex min-h-screen flex-col bg-surface text-ink">
+      <SiteHeader sections={sections} topics={topics} />
+      <main id="main" className="site-shell flex-1">
+        {children}
+      </main>
+      <SiteFooter sections={sections} />
     </div>
   );
 }

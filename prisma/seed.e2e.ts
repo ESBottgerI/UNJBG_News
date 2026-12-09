@@ -33,7 +33,7 @@ async function main() {
   // La base es exclusiva de E2E (el guard de arriba lo garantiza), asi que se
   // vacia completa: evita conflictos con datos de una corrida anterior.
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "Post", "RawItem", "SourceRun", "Source", "Category", "User" RESTART IDENTITY CASCADE'
+    'TRUNCATE TABLE "Post", "RawItem", "SourceRun", "Source", "Section", "User" RESTART IDENTITY CASCADE'
   );
 
   const passwordHash = await hashPassword(E2E.password);
@@ -57,11 +57,60 @@ async function main() {
     ],
   });
 
-  await prisma.category.createMany({
+  // Fase 10: los temas ya vienen de la migracion; upsert para usar sus ids.
+  const [salud, investigacion] = await Promise.all([
+    prisma.topic.upsert({
+      where: { slug: "salud" },
+      update: {},
+      create: { id: "e2e-topic-salud", name: "Salud", slug: "salud" },
+    }),
+    prisma.topic.upsert({
+      where: { slug: "investigacion" },
+      update: {},
+      create: {
+        id: "e2e-topic-investigacion",
+        name: "Investigación",
+        slug: "investigacion",
+      },
+    }),
+  ]);
+
+  await prisma.section.createMany({
     data: [
-      { id: "e2e-cat-unjbg", name: "UNJBG", slug: "unjbg" },
-      { id: "e2e-cat-local", name: "Local", slug: "local" },
-      { id: "e2e-cat-regional", name: "Regional", slug: "regional" },
+      {
+        id: "e2e-sec-general",
+        slug: "general",
+        name: "General",
+        kind: "GENERAL",
+        aliases: ["unjbg", "universidad"],
+        sortOrder: 0,
+      },
+      {
+        id: "e2e-sec-varios",
+        slug: "varios",
+        name: "Varios",
+        kind: "GENERAL",
+        aliases: ["varios", "local", "regional"],
+        sortOrder: 999,
+      },
+      {
+        id: "e2e-sec-fain",
+        slug: "facultad-de-ingenieria",
+        name: "Facultad de Ingenieria",
+        kind: "FACULTAD",
+        parentId: "e2e-sec-general",
+        aliases: ["fain", "ingenieria"],
+        sortOrder: 10,
+      },
+      {
+        id: "e2e-sec-esis",
+        slug: "escuela-de-ingenieria-en-informatica-y-sistemas",
+        name: "Escuela de Ingenieria en Informatica y Sistemas",
+        kind: "ESCUELA",
+        parentId: "e2e-sec-fain",
+        aliases: ["esis", "sistemas"],
+        sortOrder: 11,
+      },
     ],
   });
 
@@ -76,6 +125,7 @@ async function main() {
         autopublish: true,
         status: "ACTIVE",
         pollIntervalMinutes: 60,
+        defaultSectionId: "e2e-sec-general",
       },
       {
         id: "e2e-src-draft",
@@ -85,6 +135,7 @@ async function main() {
         autopublish: false,
         status: "ACTIVE",
         pollIntervalMinutes: 60,
+        defaultSectionId: "e2e-sec-general",
       },
     ],
   });
@@ -127,7 +178,9 @@ async function main() {
       {
         id: E2E.publishedPostId,
         sourceId: "e2e-src-autopublish",
-        categoryId: "e2e-cat-unjbg",
+        sectionId: "e2e-sec-general",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.9,
         title: "UNJBG inaugura laboratorio de inteligencia artificial en Tacna",
         bodyHtml:
           "<p>La Universidad Nacional Jorge Basadre Grohmann inauguro un laboratorio de inteligencia artificial.</p>",
@@ -136,11 +189,26 @@ async function main() {
         views: 25,
       },
       {
+        id: "e2e-post-facultad",
+        sourceId: "e2e-src-autopublish",
+        sectionId: "e2e-sec-fain",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.9,
+        title: "Noticia de prueba de la Facultad de Ingenieria",
+        bodyHtml: "<p>Actividad academica de la facultad.</p>",
+        status: "PUBLISHED",
+        publishedAt: new Date("2026-10-16T10:00:00.000Z"),
+        views: 4,
+      },
+      {
         id: E2E.localPostId,
         sourceId: "e2e-src-draft",
-        categoryId: "e2e-cat-local",
+        sectionId: "e2e-sec-varios",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.5,
         title: "Vecinos de Pocollay reportan mejora en el servicio de agua",
         bodyHtml: "<p>El servicio de agua potable mejoro en Pocollay.</p>",
+        archived: true, // Fase 10: Varios se conserva como archivo.
         status: "PUBLISHED",
         publishedAt: new Date("2026-10-19T10:00:00.000Z"),
         views: 8,
@@ -148,17 +216,65 @@ async function main() {
       {
         id: "e2e-post-regional",
         sourceId: "e2e-src-draft",
-        categoryId: "e2e-cat-regional",
+        sectionId: "e2e-sec-varios",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.5,
         title: "Obras del puerto de Ilo avanzan a buen ritmo",
         bodyHtml: "<p>Las obras del puerto de Ilo continuan.</p>",
+        archived: true, // Fase 10: Varios se conserva como archivo.
         status: "PUBLISHED",
         publishedAt: new Date("2026-10-18T10:00:00.000Z"),
         views: 3,
       },
       {
+        id: "e2e-post-galeria",
+        sourceId: "e2e-src-autopublish",
+        sectionId: "e2e-sec-general",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.9,
+        title: "Galeria de prueba sin fotos duplicadas",
+        bodyHtml: "<p>Dos fotos, una repetida por el pipeline.</p>",
+        status: "PUBLISHED",
+        publishedAt: new Date("2026-10-17T10:00:00.000Z"),
+        views: 2,
+        imageUrl: "/media/e2e-foto-a.jpg",
+        thumbnailUrl: "/media/e2e-foto-a-thumb.jpg",
+        imageMeta: [
+          {
+            originalUrl: "https://cdn.test/foto-a.jpg",
+            imageUrl: "/media/e2e-foto-a.jpg",
+            thumbnailUrl: "/media/e2e-foto-a-thumb.jpg",
+          },
+          {
+            originalUrl: "https://cdn.test/foto-a.jpg?size=2",
+            imageUrl: "/media/e2e-foto-a-copia.jpg",
+            thumbnailUrl: "/media/e2e-foto-a-copia-thumb.jpg",
+          },
+          {
+            originalUrl: "https://cdn.test/foto-b.jpg",
+            imageUrl: "/media/e2e-foto-b.jpg",
+            thumbnailUrl: "/media/e2e-foto-b-thumb.jpg",
+          },
+        ],
+      },
+      ...Array.from({ length: 10 }, (_, index) => ({
+        id: `e2e-post-archivo-${String(index + 1).padStart(2, "0")}`,
+        sourceId: "e2e-src-autopublish",
+        sectionId: "e2e-sec-general",
+        sectionMethod: "MIGRATION" as const,
+        sectionConfidence: 0.9,
+        title: `Noticia de archivo E2E ${String(index + 1).padStart(2, "0")}`,
+        bodyHtml: "<p>Noticia de prueba para la paginacion.</p>",
+        status: "PUBLISHED" as const,
+        publishedAt: new Date(`2026-09-${String(index + 1).padStart(2, "0")}T10:00:00.000Z`),
+        views: index + 1,
+      })),
+      {
         id: E2E.draftPostId,
         sourceId: "e2e-src-draft",
-        categoryId: "e2e-cat-unjbg",
+        sectionId: "e2e-sec-general",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.9,
         title: "BORRADOR E2E no debe aparecer en el sitio publico",
         bodyHtml: "<p>Contenido en borrador.</p>",
         status: "DRAFT",
@@ -167,11 +283,30 @@ async function main() {
       {
         id: "e2e-post-rejected",
         sourceId: "e2e-src-draft",
-        categoryId: "e2e-cat-local",
+        sectionId: "e2e-sec-varios",
+        sectionMethod: "MIGRATION",
+        sectionConfidence: 0.5,
         title: "RECHAZADO E2E no debe aparecer en el sitio publico",
         bodyHtml: "<p>Contenido rechazado.</p>",
         status: "REJECTED",
         publishedAt: null,
+      },
+    ],
+  });
+
+  await prisma.postTopic.createMany({
+    data: [
+      {
+        postId: E2E.publishedPostId,
+        topicId: investigacion.id,
+        method: "RULE",
+        confidence: 0.8,
+      },
+      {
+        postId: E2E.publishedPostId,
+        topicId: salud.id,
+        method: "RULE",
+        confidence: 0.7,
       },
     ],
   });
